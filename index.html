@@ -79,6 +79,7 @@ addEventListener('hashchange', route); route();
 
 /* ---------- BERANDA ---------- */
 async function home(){
+  $('#ttl').textContent = 'Checklist Operasional Gedung';
   const L = await tpls();
   app.innerHTML = `<input id="q" placeholder="Cari unit / panel…" oninput="fl()"><h3>Pilih unit checklist (${L.length})</h3><div class="grid" id="g"></div>`;
   window.fl = () => { const q = $('#q').value.toLowerCase();
