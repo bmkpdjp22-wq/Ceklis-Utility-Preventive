@@ -101,9 +101,37 @@
     table.chk-table th { background: #f1f5f9; color: var(--navy); text-align: center; }
     table.chk-table td input { padding: 5px 6px; font-size: 12px; }
 
+    table.review-table tbody tr { cursor: pointer; transition: background 0.12s; }
+    table.review-table tbody tr:hover { background: #eff6ff; }
+    table.review-table tbody tr.selected-row { background: #dbeafe; }
+
     .badge { display: inline-block; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; }
     .b-ok { background: var(--ok-bg); color: var(--ok-fg); }
     .b-wait { background: var(--wait-bg); color: var(--wait-fg); }
+
+    /* LEMBAR FISIK CHECKLIST */
+    .sheet-paper {
+      border: 1.5px solid #334155; border-radius: 6px; padding: 14px; background: #fff;
+    }
+    .sheet-top {
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      border-bottom: 2px solid var(--navy); padding-bottom: 8px; margin-bottom: 10px;
+    }
+    .sheet-title { font-size: 15px; font-weight: 800; color: var(--navy); margin: 0; }
+    .sheet-sub { font-size: 12px; color: #334155; margin-top: 2px; }
+    .sheet-meta {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 6px 14px; font-size: 12px; background: #f8fafc; padding: 8px 10px;
+      border: 1px solid #cbd5e1; border-radius: 4px; margin-bottom: 10px;
+    }
+    .sheet-footer-sign {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed #94a3b8;
+    }
+    .sign-box-card {
+      border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px; text-align: center; background: #fafafa;
+      font-size: 12px;
+    }
 
     /* SIGNATURE PAD */
     .sig-box {
@@ -112,7 +140,7 @@
     canvas#sigCanvas {
       width: 100%; height: 150px; display: block; touch-action: none; cursor: crosshair; background: #fafafa;
     }
-    .sig-preview { max-height: 44px; border: 1px solid #cbd5e1; border-radius: 4px; background: #fff; }
+    .sig-preview { max-height: 54px; border: 1px solid #cbd5e1; border-radius: 4px; background: #fff; }
 
     .modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.55); align-items: center; justify-content: center; padding: 14px; z-index: 999; }
     .modal.open { display: flex; }
@@ -214,16 +242,19 @@
     </div>
   </section>
 
-  <!-- PANEL ATASAN: CEK & TANDA TANGAN ATASAN -->
+  <!-- PANEL ATASAN: TABEL + LEMBAR FISIK CHECKLIST SAAT DIKLIK -->
   <section id="panel-review" class="main-panel">
     <div class="card">
       <div class="card-head">
-        <h2>Daftar Checklist — Cek & Tanda Tangan Atasan</h2>
+        <div>
+          <h2>Daftar Checklist — Klik Baris untuk Lihat Bentuk Checklist</h2>
+          <small style="color:var(--muted);">Klik baris mana saja pada tabel di bawah untuk menampilkan lembar checklist lengkap beserta hasil isiannya.</small>
+        </div>
         <button class="btn btn-sm" onclick="loadFromSheet()">Refresh Data Sheet</button>
       </div>
 
       <div class="table-wrap">
-        <table class="chk-table">
+        <table class="chk-table review-table">
           <thead>
             <tr>
               <th>ID</th>
@@ -238,6 +269,20 @@
           </thead>
           <tbody id="tbodyReview"></tbody>
         </table>
+      </div>
+    </div>
+
+    <!-- TAMPILAN BENTUK FISIK CHECKLIST YANG DIKLIK -->
+    <div class="card" id="cardSheetPreview">
+      <div class="card-head">
+        <h2>Bentuk Lembar Checklist Terpilih</h2>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-gray btn-sm" onclick="window.print()">Cetak / Print</button>
+          <button class="btn btn-gold btn-sm" id="btnPreviewSign" onclick="openSignModal(selectedReviewId)">Cek & Tanda Tangan Atasan</button>
+        </div>
+      </div>
+      <div id="sheetPreviewContent">
+        <p style="color:var(--muted); font-size:12.5px;">Klik salah satu baris pada tabel di atas untuk melihat bentuk lembar checklist.</p>
       </div>
     </div>
   </section>
@@ -297,7 +342,6 @@
 </div>
 
 <script>
-  // Tempel URL Web App Google Apps Script Anda di sini:
   let SCRIPT_URL = localStorage.getItem("KPDJP_CHK_SCRIPT_URL") || "";
 
   const chiller13Items = [
@@ -406,7 +450,6 @@
     ["9", "Ampere Running (R, S, T) & Voltage", "A / V", "Sesuai Beban"]
   ];
 
-  // STRUKTUR FILTER KIRI: SISTEM -> TURUNAN -> LOKASI & JAM
   const checklistCatalog = {
     "HVAC": [
       { label: "Chiller 1 (Lantai 28 No. 1)", gedung: "Gedung Mar'ie Muhammad", lokasi: "Lantai 28 (Chiller Lt 28 4)", jenis: "Harian (Per-Waktu)", jams: ["08:00", "14:00", "17:00"], rows: chiller13Items },
@@ -443,9 +486,16 @@
     ]
   };
 
+  function findTemplateRows(sistem, namaUnit) {
+    const list = checklistCatalog[sistem] || [];
+    const found = list.find(u => u.label === namaUnit);
+    return found ? found.rows : chiller13Items;
+  }
+
   let reviewRecords = [
     {
       ID_Checklist: "CHK-20261207-0800",
+      Hari: "Senin",
       Tanggal: "2026-12-07",
       Jam_Pengecekan: "08:00",
       Gedung: "Gedung Mar'ie Muhammad",
@@ -458,10 +508,26 @@
       Status_Cek_Atasan: "Menunggu Cek Atasan",
       Nama_Atasan: "",
       Jabatan_Atasan: "",
-      Tanda_Tangan_Atasan: ""
+      Tanda_Tangan_Atasan: "",
+      items: [
+        { no: "1", item: "RLA", satuan: "%", standar: "Normal", hasil: "98%" },
+        { no: "2", item: "Suction Super Heat", satuan: "°C", standar: "Normal", hasil: "6.2" },
+        { no: "3", item: "Discharge Super Heat", satuan: "°C", standar: "Normal", hasil: "14.5" },
+        { no: "4", item: "Sub Cooling", satuan: "°C", standar: "Normal", hasil: "5.1" },
+        { no: "5", item: "Liquid Line Temperature", satuan: "°C", standar: "Normal", hasil: "31.0" },
+        { no: "6", item: "Oil Level", satuan: "%", standar: "Normal", hasil: "100%" },
+        { no: "7", item: "Entring Evap.", satuan: "°C", standar: "Normal", hasil: "12.4" },
+        { no: "8", item: "Living Evap.", satuan: "°C", standar: "Normal", hasil: "7.8" },
+        { no: "9", item: "Delta Temp Evap", satuan: "°C", standar: "Normal", hasil: "4.6" },
+        { no: "10", item: "Entring Cond.", satuan: "°C", standar: "Normal", hasil: "29.5" },
+        { no: "11", item: "Living Cond.", satuan: "°C", standar: "Normal", hasil: "34.1" },
+        { no: "12", item: "Delta Temp Cond.", satuan: "°C", standar: "Normal", hasil: "4.6" },
+        { no: "13", item: "Set Point", satuan: "°C", standar: "Sesuai Setpoint", hasil: "8.0°C" }
+      ]
     }
   ];
 
+  let selectedReviewId = reviewRecords[0].ID_Checklist;
   let activeSignId = null;
 
   function initFilters() {
@@ -500,13 +566,13 @@
     document.getElementById("formTitle").textContent = `${s} — ${cfg.label} (${jam})`;
     document.getElementById("thJamCol").textContent = `Hasil (${jam})`;
 
-    document.getElementById("tbodyChecklist").innerHTML = cfg.rows.map((r, i) => `
+    document.getElementById("tbodyChecklist").innerHTML = cfg.rows.map(r => `
       <tr>
         <td style="text-align:center;"><strong>${r[0]}</strong></td>
         <td>${r[1]}</td>
         <td style="text-align:center;">${r[2]}</td>
         <td style="text-align:center;">${r[3]}</td>
-        <td><input type="text" class="chk-val" data-item="${r[1]}" placeholder="Isi nilai / status..." /></td>
+        <td><input type="text" class="chk-val" data-no="${r[0]}" data-item="${r[1]}" data-satuan="${r[2]}" data-standar="${r[3]}" placeholder="Isi nilai / status..." /></td>
       </tr>
     `).join("");
   }
@@ -518,13 +584,18 @@
     const cfg = checklistCatalog[s][idx];
 
     const items = Array.from(document.querySelectorAll(".chk-val")).map(el => ({
+      no: el.dataset.no,
       item: el.dataset.item,
-      hasil: el.value
+      satuan: el.dataset.satuan,
+      standar: el.dataset.standar,
+      hasil: el.value || "-"
     }));
 
+    const id = "CHK-" + Date.now().toString().slice(-6);
     const payload = {
       action: "saveChecklist",
-      ID_Checklist: "CHK-" + Date.now().toString().slice(-6),
+      ID_Checklist: id,
+      Hari: document.getElementById("inpHari").value || "-",
       Tanggal: document.getElementById("inpTanggal").value,
       Jam_Pengecekan: jam,
       Gedung: cfg.gedung,
@@ -542,8 +613,10 @@
     };
 
     reviewRecords.unshift(payload);
+    selectedReviewId = id;
     renderReviewTable();
-    alert("Checklist tersimpan dan masuk antrean Cek & Tanda Tangan Atasan!");
+    renderSheetPreview(id);
+    alert("Checklist tersimpan! Buka tab 2 atau klik barisnya untuk melihat bentuk lembar checklist & TTD atasan.");
 
     if (SCRIPT_URL) {
       await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
@@ -553,13 +626,14 @@
   function renderReviewTable() {
     document.getElementById("tbodyReview").innerHTML = reviewRecords.map(rec => {
       const isSigned = rec.Status_Cek_Atasan === "Sudah Dicek & Ditandatangani";
+      const selectedClass = rec.ID_Checklist === selectedReviewId ? "selected-row" : "";
       const badge = isSigned
         ? `<span class="badge b-ok">Sudah Dicek & Ditandatangani</span>`
         : `<span class="badge b-wait">Menunggu Cek Atasan</span>`;
       const sigImg = rec.Tanda_Tangan_Atasan
         ? `<img src="${rec.Tanda_Tangan_Atasan}" class="sig-preview" alt="TTD" /><br><small>${rec.Nama_Atasan} (${rec.Jabatan_Atasan})</small>`
         : `<small style="color:#64748b;">Belum ada TTD</small>`;
-      return `<tr>
+      return `<tr class="${selectedClass}" onclick="selectReviewRow('${rec.ID_Checklist}')">
         <td><strong>${rec.ID_Checklist}</strong></td>
         <td>${rec.Tanggal}<br><strong>Jam ${rec.Jam_Pengecekan}</strong></td>
         <td><strong>${rec.Sistem}</strong><br>${rec.Nama_Unit}</td>
@@ -567,9 +641,99 @@
         <td>Teknisi: ${rec.Teknisi_1}, ${rec.Teknisi_2}<br><small>${rec.Catatan}</small></td>
         <td>${badge}</td>
         <td>${sigImg}</td>
-        <td><button class="btn btn-gold btn-sm" onclick="openSignModal('${rec.ID_Checklist}')">Cek & TTD</button></td>
+        <td onclick="event.stopPropagation();"><button class="btn btn-gold btn-sm" onclick="openSignModal('${rec.ID_Checklist}')">Cek & TTD</button></td>
       </tr>`;
     }).join("");
+  }
+
+  function selectReviewRow(id) {
+    selectedReviewId = id;
+    renderReviewTable();
+    renderSheetPreview(id);
+  }
+
+  function renderSheetPreview(id) {
+    const rec = reviewRecords.find(r => r.ID_Checklist === id) || reviewRecords[0];
+    if (!rec) return;
+
+    let rowsList = rec.items;
+    if (!Array.isArray(rowsList) || !rowsList.length) {
+      if (rec.JSON_Detail) {
+        try {
+          const parsed = typeof rec.JSON_Detail === "string" ? JSON.parse(rec.JSON_Detail) : rec.JSON_Detail;
+          if (Array.isArray(parsed) && parsed.length) rowsList = parsed;
+        } catch (e) {}
+      }
+    }
+    if (!Array.isArray(rowsList) || !rowsList.length) {
+      const tpl = findTemplateRows(rec.Sistem, rec.Nama_Unit);
+      rowsList = tpl.map(t => ({ no: t[0], item: t[1], satuan: t[2], standar: t[3], hasil: "-" }));
+    }
+
+    const bodyHtml = rowsList.map((r, idx) => `
+      <tr>
+        <td style="text-align:center;"><strong>${r.no || idx + 1}</strong></td>
+        <td>${r.item || "-"}</td>
+        <td style="text-align:center;">${r.satuan || "-"}</td>
+        <td style="text-align:center;">${r.standar || "-"}</td>
+        <td style="text-align:center;"><strong>${r.hasil || "-"}</strong></td>
+      </tr>
+    `).join("");
+
+    const ttdBlock = rec.Tanda_Tangan_Atasan
+      ? `<img src="${rec.Tanda_Tangan_Atasan}" class="sig-preview" alt="TTD Atasan" /><div style="margin-top:4px;"><strong>${rec.Nama_Atasan || "-"}</strong><br><small>${rec.Jabatan_Atasan || ""}</small></div>`
+      : `<div style="color:#92400e; font-weight:700; padding:12px 0;">Menunggu Tanda Tangan Atasan</div>`;
+
+    document.getElementById("sheetPreviewContent").innerHTML = `
+      <div class="sheet-paper">
+        <div class="sheet-top">
+          <div>
+            <div class="sheet-title">CHECK LIST — ${rec.Sistem} (${rec.Nama_Unit})</div>
+            <div class="sheet-sub">Gedung: ${rec.Gedung || "-"} | Lokasi: ${rec.Lantai_Area || "-"}</div>
+          </div>
+          <div style="text-align:right; font-size:12px;">
+            <div><strong>ID:</strong> ${rec.ID_Checklist}</div>
+            <div><strong>Jam Pengecekan:</strong> ${rec.Jam_Pengecekan}</div>
+          </div>
+        </div>
+
+        <div class="sheet-meta">
+          <div><strong>Hari / Tanggal:</strong> ${rec.Hari || "-"}, ${rec.Tanggal}</div>
+          <div><strong>Teknisi Pelaksana:</strong> ${rec.Teknisi_1 || "-"} &amp; ${rec.Teknisi_2 || "-"}</div>
+          <div><strong>Status Cek Atasan:</strong> ${rec.Status_Cek_Atasan}</div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="chk-table">
+            <thead>
+              <tr>
+                <th style="width:45px;">No</th>
+                <th>Item / Parameter</th>
+                <th style="width:110px;">Satuan</th>
+                <th style="width:130px;">Standar</th>
+                <th style="width:150px;">Hasil (${rec.Jam_Pengecekan})</th>
+              </tr>
+            </thead>
+            <tbody>${bodyHtml}</tbody>
+          </table>
+        </div>
+
+        <div class="info-box" style="margin-top:10px;">
+          <strong>Catatan:</strong> ${rec.Catatan || "-"}
+        </div>
+
+        <div class="sheet-footer-sign">
+          <div class="sign-box-card">
+            <div style="font-weight:700; margin-bottom:8px;">Petugas / Teknisi</div>
+            <div style="padding:12px 0;"><strong>${rec.Teknisi_1 || "-"}</strong> / <strong>${rec.Teknisi_2 || "-"}</strong></div>
+          </div>
+          <div class="sign-box-card">
+            <div style="font-weight:700; margin-bottom:6px;">Diperiksa &amp; Disetujui Atasan</div>
+            ${ttdBlock}
+          </div>
+        </div>
+      </div>
+    `;
   }
 
   // SIGNATURE CANVAS LOGIC
@@ -598,14 +762,15 @@
   }
 
   function openSignModal(id) {
-    const rec = reviewRecords.find(r => r.ID_Checklist === id);
+    const targetId = id || selectedReviewId;
+    const rec = reviewRecords.find(r => r.ID_Checklist === targetId);
     if (!rec) return;
-    activeSignId = id;
+    activeSignId = targetId;
     document.getElementById("signDetailInfo").innerHTML =
       `<div><strong>ID:</strong> ${rec.ID_Checklist} | <strong>Jam:</strong> ${rec.Jam_Pengecekan}</div>` +
       `<div><strong>Unit:</strong> ${rec.Sistem} — ${rec.Nama_Unit}</div>` +
       `<div><strong>Lokasi:</strong> ${rec.Lantai_Area}</div>` +
-      `<div><strong>Catatan Teknisi:</strong> ${rec.Catatan}</div>`;
+      `<div><strong>Catatan:</strong> ${rec.Catatan}</div>`;
     document.getElementById("signNama").value = rec.Nama_Atasan || "";
     document.getElementById("signCatatan").value = "";
     clearSig();
@@ -630,6 +795,7 @@
 
     closeModal("modalSign");
     renderReviewTable();
+    renderSheetPreview(activeSignId);
     alert("Checklist sudah dicek dan ditandatangani atasan!");
 
     if (SCRIPT_URL) {
@@ -652,6 +818,7 @@
     document.querySelectorAll(".top-nav button").forEach(b => b.classList.remove("active"));
     document.getElementById("panel-" + view).classList.add("active");
     if (btn) btn.classList.add("active");
+    if (view === "review") renderSheetPreview(selectedReviewId);
   }
 
   function openConfigModal() {
@@ -686,13 +853,16 @@
       const json = await res.json();
       if (json.status === "success" && Array.isArray(json.checklists) && json.checklists.length) {
         reviewRecords = json.checklists.slice().reverse();
+        selectedReviewId = reviewRecords[0].ID_Checklist;
         renderReviewTable();
+        renderSheetPreview(selectedReviewId);
       }
     } catch (e) {}
   }
 
   initFilters();
   renderReviewTable();
+  renderSheetPreview(selectedReviewId);
   updateBadge();
   loadFromSheet();
 </script>
