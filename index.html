@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checklist Operasional & TTD Atasan - KPDJP</title>
+  <style>
+    :root {
+      --navy: #0c2d57;
+      --blue: #154c8c;
+      --gold: #f5b800;
+      --bg: #eef2f6;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --ok-bg: #dcfce7;
+      --ok-fg: #166534;
+      --wait-bg: #fef3c7;
+      --wait-fg: #92400e;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+
+    header {
+      background: linear-gradient(135deg, var(--navy), var(--blue));
+      color: #fff; padding: 12px 16px; border-bottom: 4px solid var(--gold);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    header h1 { margin: 0; font-size: 16px; }
+    header small { color: #dbeafe; font-size: 11.5px; display: block; }
+
+    .top-nav {
+      background: #fff; border-bottom: 1px solid var(--border);
+      display: flex; overflow-x: auto; padding: 0 12px; gap: 6px;
+    }
+    .top-nav button {
+      background: none; border: none; padding: 11px 14px; font-size: 12.5px; font-weight: 700;
+      color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap;
+    }
+    .top-nav button.active { color: var(--blue); border-bottom-color: var(--blue); }
+
+    .layout {
+      display: grid; grid-template-columns: 290px 1fr; gap: 14px;
+      max-width: 1400px; margin: 14px auto; padding: 0 12px; align-items: start;
+    }
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .sidebar {
+      background: var(--card); border-radius: 10px; padding: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08); border-top: 4px solid var(--gold);
+      position: sticky; top: 10px;
+    }
+    @media (max-width: 860px) {
+      .sidebar { position: static; }
+    }
+    .sidebar h3 { margin: 0 0 10px; font-size: 14px; color: var(--navy); }
+
+    .form-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .form-group label { font-size: 11.5px; font-weight: 700; color: var(--navy); }
+    select, input, textarea {
+      width: 100%; padding: 7px 9px; border: 1px solid var(--border); border-radius: 6px; font-size: 12.5px; background: #fff;
+    }
+
+    .info-box {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 7px; padding: 9px 10px;
+      font-size: 12px; line-height: 1.45; margin-top: 8px;
+    }
+    .info-box div { margin-bottom: 3px; }
+
+    .main-panel { display: none; }
+    .main-panel.active { display: block; }
+
+    .card {
+      background: var(--card); border-radius: 10px; padding: 15px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 14px;
+    }
+    .card-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 8px; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid #e2e8f0;
+    }
+    .card-head h2 { margin: 0; font-size: 15px; color: var(--navy); }
+
+    .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 12px; }
+
+    .btn {
+      background: var(--blue); color: #fff; border: none; padding: 8px 13px;
+      border-radius: 6px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .btn:hover { background: var(--navy); }
+    .btn-gold { background: var(--gold); color: #0f172a; }
+    .btn-green { background: #15803d; color: #fff; }
+    .btn-gray { background: #64748b; color: #fff; }
+    .btn-sm { padding: 5px 9px; font-size: 11.5px; }
+
+    .table-wrap { overflow-x: auto; }
+    table.chk-table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 620px; }
+    table.chk-table th, table.chk-table td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
+    table.chk-table th { background: #f1f5f9; color: var(--navy); text-align: center; }
+    table.chk-table td input { padding: 5px 6px; font-size: 12px; }
+
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; }
+    .b-ok { background: var(--ok-bg); color: var(--ok-fg); }
+    .b-wait { background: var(--wait-bg); color: var(--wait-fg); }
+
+    /* SIGNATURE PAD */
+    .sig-box {
+      border: 1.5px dashed #475569; border-radius: 8px; background: #fff; padding: 6px;
+    }
+    canvas#sigCanvas {
+      width: 100%; height: 150px; display: block; touch-action: none; cursor: crosshair; background: #fafafa;
+    }
+    .sig-preview { max-height: 44px; border: 1px solid #cbd5e1; border-radius: 4px; background: #fff; }
+
+    .modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.55); align-items: center; justify-content: center; padding: 14px; z-index: 999; }
+    .modal.open { display: flex; }
+    .modal-content { background: #fff; border-radius: 10px; max-width: 520px; width: 100%; padding: 18px; max-height: 92vh; overflow-y: auto; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>CHECKLIST OPERASIONAL & TTD ATASAN — KPDJP</h1>
+    <small>Data Checklist Lengkap (HVAC Chiller 1-4 & Pompa, Elektrikal/MV/LVMDB/Cap Bank, Genset, Fire Fighting, Sump Pit, STP B)</small>
+  </div>
+  <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+    <span id="sheetBadge" style="font-size:11.5px; background:rgba(255,255,255,0.16); padding:5px 10px; border-radius:16px;">Mode Demo (Siap Konek Sheet)</span>
+    <button class="btn btn-gold btn-sm" onclick="openConfigModal()">Koneksi Google Sheet</button>
+  </div>
+</header>
+
+<div class="top-nav">
+  <button id="navInput" class="active" onclick="showMainView('input', this)">1. Form Checklist Lapangan</button>
+  <button id="navReview" onclick="showMainView('review', this)">2. Cek & Tanda Tangan Atasan</button>
+</div>
+
+<div class="layout">
+  <!-- FILTER CHECKLIST DI SAMPING KIRI -->
+  <aside class="sidebar">
+    <h3>Filter Checklist (Kiri)</h3>
+
+    <div class="form-group">
+      <label>1. Pilih Sistem Utama</label>
+      <select id="selSistem" onchange="onSistemChange()"></select>
+    </div>
+
+    <div class="form-group">
+      <label>2. Pilih Turunan / Unit Checklist</label>
+      <select id="selTurunan" onchange="onTurunanChange()"></select>
+    </div>
+
+    <div class="form-group">
+      <label>3. Pilih Jam / Waktu Pengecekan</label>
+      <select id="selJam" onchange="renderChecklistRows()"></select>
+    </div>
+
+    <div class="info-box">
+      <div><strong>Gedung:</strong> <span id="infoGedung">-</span></div>
+      <div><strong>Lokasi:</strong> <span id="infoLokasi">-</span></div>
+      <div><strong>Jam Aktif:</strong> <span id="infoJam">-</span></div>
+      <div><strong>Jenis:</strong> <span id="infoJenis">-</span></div>
+    </div>
+  </aside>
+
+  <!-- PANEL UTAMA: FORM CHECKLIST LAPANGAN -->
+  <section id="panel-input" class="main-panel active">
+    <div class="card">
+      <div class="card-head">
+        <h2 id="formTitle">Check List Operasional</h2>
+        <button class="btn btn-green" onclick="submitChecklist()">Simpan Checklist</button>
+      </div>
+
+      <div class="meta-grid">
+        <div class="form-group">
+          <label>Hari</label>
+          <input type="text" id="inpHari" value="Selasa" />
+        </div>
+        <div class="form-group">
+          <label>Tanggal</label>
+          <input type="date" id="inpTanggal" value="2026-12-08" />
+        </div>
+        <div class="form-group">
+          <label>Teknisi 1</label>
+          <input type="text" id="inpTek1" placeholder="Nama teknisi 1" />
+        </div>
+        <div class="form-group">
+          <label>Teknisi 2</label>
+          <input type="text" id="inpTek2" placeholder="Nama teknisi 2" />
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="chk-table">
+          <thead>
+            <tr>
+              <th style="width:45px;">No</th>
+              <th>Item / Parameter</th>
+              <th style="width:110px;">Identitas / Satuan</th>
+              <th style="width:130px;">Standar</th>
+              <th style="width:170px;" id="thJamCol">Hasil Pengecekan</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyChecklist"></tbody>
+        </table>
+      </div>
+
+      <div class="form-group" style="margin-top:12px;">
+        <label>Catatan Lapangan</label>
+        <textarea id="inpCatatan" rows="2" placeholder="Tulis kondisi alat, status OFF/ON, atau temuan lapangan..."></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANEL ATASAN: CEK & TANDA TANGAN ATASAN -->
+  <section id="panel-review" class="main-panel">
+    <div class="card">
+      <div class="card-head">
+        <h2>Daftar Checklist — Cek & Tanda Tangan Atasan</h2>
+        <button class="btn btn-sm" onclick="loadFromSheet()">Refresh Data Sheet</button>
+      </div>
+
+      <div class="table-wrap">
+        <table class="chk-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Tanggal & Jam</th>
+              <th>Sistem & Turunan Unit</th>
+              <th>Lokasi</th>
+              <th>Teknisi & Catatan</th>
+              <th>Status Cek Atasan</th>
+              <th>TTD Atasan</th>
+              <th>Aksi Atasan</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyReview"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- MODAL CEK & TANDA TANGAN ATASAN -->
+<div class="modal" id="modalSign">
+  <div class="modal-content">
+    <h3 style="margin-top:0; color:var(--navy);">Cek & Tanda Tangan Atasan</h3>
+    <div id="signDetailInfo" class="info-box" style="margin-bottom:10px;"></div>
+
+    <div class="form-group">
+      <label>Nama Atasan Pemeriksa</label>
+      <input type="text" id="signNama" placeholder="Contoh: Indra Riyadi / Rano Setiawan / Anjar Dwinanto" />
+    </div>
+    <div class="form-group">
+      <label>Jabatan Atasan</label>
+      <select id="signJabatan">
+        <option value="Leader Engineering">Leader Engineering</option>
+        <option value="Supervisor Op">Supervisor Op</option>
+        <option value="Koordinator">Koordinator</option>
+        <option value="Chief Engineering">Chief Engineering</option>
+        <option value="Assistant Building Manager">Assistant Building Manager</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Catatan Pengecekan Atasan</label>
+      <input type="text" id="signCatatan" placeholder="Contoh: Sudah dicek dan sesuai standar" />
+    </div>
+    <div class="form-group">
+      <label>Tanda Tangan Digital Atasan (Goreskan di kotak bawah)</label>
+      <div class="sig-box">
+        <canvas id="sigCanvas" width="440" height="150"></canvas>
+      </div>
+      <div style="margin-top:6px; display:flex; justify-content:space-between;">
+        <button type="button" class="btn btn-gray btn-sm" onclick="clearSig()">Hapus TTD</button>
+        <button type="button" class="btn btn-green btn-sm" onclick="saveApproval()">Simpan Cek & Tanda Tangan</button>
+      </div>
+    </div>
+    <div style="text-align:right; margin-top:8px;">
+      <button type="button" class="btn btn-gray btn-sm" onclick="closeModal('modalSign')">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL KONEKSI GOOGLE SHEET -->
+<div class="modal" id="modalConfig">
+  <div class="modal-content">
+    <h3 style="margin-top:0; color:var(--navy);">Koneksi URL Web App Google Apps Script</h3>
+    <p style="font-size:12.5px; color:#475569;">Tempelkan URL Web App dari Deploy Google Apps Script agar data tersimpan ke tab <strong>Checklist_Terpadu</strong>.</p>
+    <input type="url" id="inputScriptUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+    <div style="margin-top:12px; display:flex; justify-content:flex-end; gap:8px;">
+      <button class="btn btn-gray btn-sm" onclick="closeModal('modalConfig')">Batal</button>
+      <button class="btn btn-sm" onclick="saveScriptUrl()">Simpan & Muat Data</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Tempel URL Web App Google Apps Script Anda di sini:
+  let SCRIPT_URL = localStorage.getItem("KPDJP_CHK_SCRIPT_URL") || "";
+
+  const chiller13Items = [
+    ["1", "RLA", "%", "Normal"],
+    ["2", "Suction Super Heat", "°C", "Normal"],
+    ["3", "Discharge Super Heat", "°C", "Normal"],
+    ["4", "Sub Cooling", "°C", "Normal"],
+    ["5", "Liquid Line Temperature", "°C", "Normal"],
+    ["6", "Oil Level", "%", "Normal"],
+    ["7", "Entring Evap.", "°C", "Normal"],
+    ["8", "Living Evap.", "°C", "Normal"],
+    ["9", "Delta Temp Evap", "°C", "Normal"],
+    ["10", "Entring Cond.", "°C", "Normal"],
+    ["11", "Living Cond.", "°C", "Normal"],
+    ["12", "Delta Temp Cond.", "°C", "Normal"],
+    ["13", "Set Point", "°C", "Sesuai Setpoint"]
+  ];
+
+  const chillerLt4Items = [
+    ["1a", "Compressor 1", "°C", "Normal"],
+    ["1b", "Compressor 2", "°C", "Normal"],
+    ["2", "PRESS", "Bar / PSI", "Normal"],
+    ["3", "TEMP.", "°C", "Normal"],
+    ["4", "Entring", "°C", "Normal"],
+    ["5", "Living", "°C", "Normal"],
+    ["6", "Set Poin", "°C", "Sesuai Setpoint"],
+    ["7", "Ampere", "A", "Normal / OFF"]
+  ];
+
+  const pumpChillerItems = [
+    ["1a", "Pressure IN", "Bar", "Normal"],
+    ["1b", "Pressure Out", "Bar", "Normal"],
+    ["2a", "Tegangan R", "V", "380 - 415 V"],
+    ["2b", "Tegangan S", "V", "380 - 415 V"],
+    ["2c", "Tegangan T", "V", "380 - 415 V"],
+    ["3a", "Arus RS", "A", "Normal"],
+    ["3b", "Arus RT", "A", "Normal"],
+    ["3c", "Arus ST", "A", "Normal"],
+    ["4", "Temperature", "°C", "Normal"]
+  ];
+
+  const mvLvmdbItems = [
+    ["1a", "Panel Incoming - V avg", "kV", "Normal"],
+    ["1b", "Panel Incoming - I avg", "A", "Normal"],
+    ["1c", "Panel Incoming - P tot", "kW", "Normal"],
+    ["1d", "Panel Incoming - E del", "GWh", "-"],
+    ["2a", "Transformator Tabung A", "°C", "80° - 100°C"],
+    ["2b", "Transformator Tabung B", "°C", "80° - 100°C"],
+    ["2c", "Transformator Tabung C", "°C", "80° - 100°C"],
+    ["3a", "LVMDP Volt 3 Phase (R / S / T)", "V", "380 - 415 V"],
+    ["3b", "LVMDP Volt 1 Phase (R / S / T)", "V", "210 - 230 V"],
+    ["3c", "LVMDP Arus / Ampere (R / S / T)", "A", "Normal"]
+  ];
+
+  const gensetItems = [
+    ["1", "Tanki Solar Harian", "%", "Cukup (1500 - 4000 L)"],
+    ["2", "Genset & PKG", "Kondisi", "Bersih"],
+    ["3", "Selector Switch", "Posisi", "Auto / Off / Manual"],
+    ["4", "Air Battery", "Kondisi", "Cukup"],
+    ["5", "Volt Battery", "Volt", "24 Volt"],
+    ["6", "Oli", "Kondisi", "Cukup"],
+    ["7", "Air Radiator", "Kondisi", "Cukup"],
+    ["8", "AC Output Voltage & Frequency", "V / Hz", "360-400 VAC / 50 Hz"]
+  ];
+
+  const fireFightingItems = [
+    ["A1", "Jockey Pump - Power Panel", "Status", "ON"],
+    ["A2", "Jockey Pump - Selektor Panel", "Posisi", "Auto"],
+    ["A3", "Jockey Pump - Status Running", "Status", "Auto ON"],
+    ["A4", "Jockey Pump - Tekanan Stand By & Start ON", "Kg/CM²", "Sesuai Standar"],
+    ["B1", "Electric Pump - Power / Selektor / Running", "Status", "ON / Auto"],
+    ["B2", "Electric Pump - Tekanan Stand By & Start ON", "Kg/CM²", "Sesuai Standar"],
+    ["C1", "Diesel Pump - Switch / Battery Volt", "V DC", "Auto / 12 V DC"],
+    ["C2", "Diesel Pump - Fuel Tank & Tekanan Stand By", "% / Kg/CM²", "300L / Sesuai Standar"]
+  ];
+
+  const sumpPitItems = Array.from({ length: 12 }, (_, i) => [
+    String(i + 1),
+    `Sump Pit ${i + 1} (Pump 1 & Pump 2)`,
+    "ON/OFF/MAN/AUTO",
+    "Auto / Normal"
+  ]);
+
+  const stpBItems = [
+    ["1", "Blower 1 (Filter, V-Belt, Oli, Selektor, Fisik)", "Kondisi", "Bersih / Kencang / Auto"],
+    ["2", "Blower 2 (Filter, V-Belt, Oli, Selektor, Fisik)", "Kondisi", "Bersih / Kencang / Auto"],
+    ["3", "Bar Screen (Fisik Penampungan)", "Kondisi", "Bersih"],
+    ["4", "Diffuser (Fisik & Selektor Panel)", "Kondisi", "Bersih / Auto"],
+    ["5", "Equalizing Pump (Fisik & Selektor)", "Kondisi", "Bersih / Auto"],
+    ["6", "Sludge Pump (Fisik & Selektor)", "Kondisi", "Bersih / Auto"],
+    ["7", "Dosing Pump (Fisik & Selektor)", "Kondisi", "Bersih / Auto"],
+    ["8", "Clorin Tank (Isi Clorin Tank)", "Kondisi", "Penuh"],
+    ["9", "Effluent Tank (Fisik & Selektor)", "Kondisi", "Bersih / Auto"],
+    ["10", "Ruang STP & Standart Meter Recycle", "Kondisi", "Bersih"]
+  ];
+
+  const pmElektrikItems = [
+    ["1", "Sambungan Terminal Kabel", "Kuat/Kendor", "Kuat"],
+    ["2", "Noise & Temp Circuit Breaker", "Normal/Bunyi", "Normal tidak bunyi"],
+    ["3", "Temperatur Kabel", "°C", "30-40°C"],
+    ["4", "Sambungan Kabel Control", "Kuat/Kendor", "Kuat"],
+    ["5", "Overload Setting", "Normal/Rusak", "Normal berfungsi"],
+    ["6", "Metering Power Meter", "Normal/Rusak", "Normal berfungsi"],
+    ["7", "Lampu Indikator & Selector Switch", "Normal/Rusak", "Normal berfungsi"],
+    ["8", "Kondisi Ruang Panel", "Bersih/Kotor", "Bersih"],
+    ["9", "Ampere Running (R, S, T) & Voltage", "A / V", "Sesuai Beban"]
+  ];
+
+  // STRUKTUR FILTER KIRI: SISTEM -> TURUNAN -> LOKASI & JAM
+  const checklistCatalog = {
+    "HVAC": [
+      { label: "Chiller 1 (Lantai 28 No. 1)", gedung: "Gedung Mar'ie Muhammad", lokasi: "Lantai 28 (Chiller Lt 28 4)", jenis: "Harian (Per-Waktu)", jams: ["08:00", "14:00", "17:00"], rows: chiller13Items },
+      { label: "Chiller 2 (Lantai 4 No. 2)", gedung: "Gedung Mar'ie Muhammad", lokasi: "Lantai 4 (Chiller Lt 28 4)", jenis: "Harian (Per-Waktu)", jams: ["08:00", "14:00", "17:00"], rows: chillerLt4Items },
+      { label: "Chiller 3 (Lantai 28 No. 3)", gedung: "Gedung Mar'ie Muhammad", lokasi: "Lantai 28 (Chiller Lt 28 4)", jenis: "Harian (Per-Waktu)", jams: ["08:00", "14:00", "17:00"], rows: chiller13Items },
+      { label: "Chiller 4 (Lantai 4 Unit Cadangan/OFF)", gedung: "Gedung Mar'ie Muhammad", lokasi: "Lantai 4 (Chiller Lt 28 4)", jenis: "Harian (Per-Waktu)", jams: ["08:00", "14:00", "17:00"], rows: chillerLt4Items },
+      { label: "Pompa Chiller (PCHWP / SCHWP / CHWP / CWP)", gedung: "Gedung Mar'ie Muhammad", lokasi: "Lantai 28 dan 4 (PUMP CH 28 & 4)", jenis: "Harian", jams: ["08:00", "14:00", "17:00"], rows: pumpChillerItems }
+    ],
+    "Elektrikal": [
+      { label: "MV A1 & A2 (3170 kVA & MVMDB Bhakti)", gedung: "Gedung Cakti, Buddhi, Bhakti", lokasi: "Power House & MVMDB (MV A1 & A2)", jenis: "Harian", jams: ["09:00", "16:00", "23:00"], rows: mvLvmdbItems },
+      { label: "LVMDB Cakti & Buddhi", gedung: "Gedung Cakti & Buddhi", lokasi: "Gedung Cakti & Buddhi", jenis: "Harian", jams: ["09:00", "16:00", "23:00"], rows: mvLvmdbItems },
+      { label: "LVMDB Bhakti (Trafo 2000/1600 & Cap Bank)", gedung: "Gedung Bhakti", lokasi: "Gedung Bhakti", jenis: "Harian", jams: ["10:00", "17:00", "22:00", "05:00"], rows: mvLvmdbItems },
+      { label: "PH MM (Panel Utama & Safety Genset)", gedung: "Gedung Mar'ie Muhammad", lokasi: "Gedung Mar'ie Muhammad (PH MM)", jenis: "Harian", jams: ["10:00", "17:00", "22:00", "05:00"], rows: mvLvmdbItems },
+      { label: "Cap Bank MM (Semi Basement & Lt. 28)", gedung: "Gedung Mar'ie Muhammad", lokasi: "Semi Basement MM & Lantai 28", jenis: "Harian", jams: ["09:00", "16:00", "23:00"], rows: mvLvmdbItems },
+      { label: "LVMDB SB & LVMDB 28", gedung: "Gedung Mar'ie Muhammad", lokasi: "Semi Basement MM / Lantai 28 MM", jenis: "Harian", jams: ["09:00", "16:00", "23:00"], rows: mvLvmdbItems },
+      { label: "KWH Meter PLN & PAM CBB MM", gedung: "Gedung CBB & Mar'ie Muhammad", lokasi: "Gedung CBB dan MM", jenis: "Harian", jams: ["10:00", "22:00", "05:00"], rows: [["1", "Cos Q / WBP / LWBP 1 / KWH Total / KVAR Lag", "Meter", "Normal"], ["2", "Groundtank & Rooftank (Cakti, Buddhi, Bhakti, MM)", "% / M³", "Aman"], ["3", "Total KWH & Total PAM Per Hari", "kWh / M³", "Tercatat"]] },
+      { label: "PM Elektrik Panel Listrik", gedung: "4 Gedung KPDJP", lokasi: "Panel Listrik 4 Gedung", jenis: "Preventive Maintenance", jams: ["Mulai - Selesai"], rows: pmElektrikItems }
+    ],
+    "Genset": [
+      { label: "Genset Harian MM (2x2500 kVA) & CBB (2050/1500 kVA)", gedung: "Gedung MM & CBB", lokasi: "Ruang Genset MM & Gedung CBB", jenis: "Harian", jams: ["10:00", "22:00"], rows: gensetItems },
+      { label: "Warming Up / Tes Beban Genset", gedung: "Gedung Mar'ie Muhammad & B", lokasi: "Gedung Mar'ie Muhammad & Gedung B", jenis: "Mingguan", jams: ["Sesuai Jadwal Mingguan"], rows: gensetItems }
+    ],
+    "Fire Fighting": [
+      { label: "Fire Fighting MM (Lantai 28 & Lantai B2)", gedung: "Gedung Mar'ie Muhammad", lokasi: "Lantai 28 & Lantai B2 Gedung MM", jenis: "Harian", jams: ["10:00", "17:00", "22:00"], rows: fireFightingItems },
+      { label: "Fire Fighting Cakti, Buddhi & Bhakti", gedung: "Gedung Cakti, Buddhi & Bhakti", lokasi: "Cakti, Buddhi dan Bhakti", jenis: "Harian", jams: ["10:00", "17:00", "22:00"], rows: fireFightingItems },
+      { label: "Warming Up / Test Running Diesel Pump", gedung: "Gedung Pompa", lokasi: "Ruang Pompa Hydrant", jenis: "Mingguan", jams: ["Sesuai Jadwal Mingguan"], rows: gensetItems }
+    ],
+    "Plambing & Limbah": [
+      { label: "Sump Pit 1 s/d 12 (Pump 1 & 2)", gedung: "Gedung Mar'ie Muhammad", lokasi: "Gedung Mar'ie Muhammad", jenis: "Harian", jams: ["10:00", "22:00"], rows: sumpPitItems },
+      { label: "STP B (Sewage Treatment Plant)", gedung: "Gedung B", lokasi: "Gedung B", jenis: "Harian", jams: ["10:00", "22:00"], rows: stpBItems }
+    ],
+    "Riwayat": [
+      { label: "History Card Panel", gedung: "4 Gedung KPDJP", lokasi: "Sesuai Lokasi Peralatan", jenis: "Kartu Riwayat", jams: ["Harian / Berkala"], rows: [["1", "Tanggal & Uraian Pekerjaan / Perbaikan", "Catatan", "Tercatat"], ["2", "Petugas Pelaksana & Verifikasi", "Nama", "Lengkap"]] }
+    ]
+  };
+
+  let reviewRecords = [
+    {
+      ID_Checklist: "CHK-20261207-0800",
+      Tanggal: "2026-12-07",
+      Jam_Pengecekan: "08:00",
+      Gedung: "Gedung Mar'ie Muhammad",
+      Lantai_Area: "Lantai 28 (Chiller Lt 28 4)",
+      Sistem: "HVAC",
+      Nama_Unit: "Chiller 1 (Lantai 28 No. 1)",
+      Teknisi_1: "Agung",
+      Teknisi_2: "Aldo",
+      Catatan: "RLA 98%, Set Point 8.0°C, normal",
+      Status_Cek_Atasan: "Menunggu Cek Atasan",
+      Nama_Atasan: "",
+      Jabatan_Atasan: "",
+      Tanda_Tangan_Atasan: ""
+    }
+  ];
+
+  let activeSignId = null;
+
+  function initFilters() {
+    const selSistem = document.getElementById("selSistem");
+    selSistem.innerHTML = Object.keys(checklistCatalog).map(s => `<option value="${s}">${s}</option>`).join("");
+    onSistemChange();
+  }
+
+  function onSistemChange() {
+    const s = document.getElementById("selSistem").value;
+    const list = checklistCatalog[s] || [];
+    const selTur = document.getElementById("selTurunan");
+    selTur.innerHTML = list.map((item, idx) => `<option value="${idx}">${item.label}</option>`).join("");
+    onTurunanChange();
+  }
+
+  function onTurunanChange() {
+    const s = document.getElementById("selSistem").value;
+    const idx = parseInt(document.getElementById("selTurunan").value || "0", 10);
+    const cfg = checklistCatalog[s][idx];
+    const selJam = document.getElementById("selJam");
+    selJam.innerHTML = cfg.jams.map(j => `<option value="${j}">${j}</option>`).join("");
+    renderChecklistRows();
+  }
+
+  function renderChecklistRows() {
+    const s = document.getElementById("selSistem").value;
+    const idx = parseInt(document.getElementById("selTurunan").value || "0", 10);
+    const jam = document.getElementById("selJam").value;
+    const cfg = checklistCatalog[s][idx];
+
+    document.getElementById("infoGedung").textContent = cfg.gedung;
+    document.getElementById("infoLokasi").textContent = cfg.lokasi;
+    document.getElementById("infoJam").textContent = jam;
+    document.getElementById("infoJenis").textContent = cfg.jenis;
+    document.getElementById("formTitle").textContent = `${s} — ${cfg.label} (${jam})`;
+    document.getElementById("thJamCol").textContent = `Hasil (${jam})`;
+
+    document.getElementById("tbodyChecklist").innerHTML = cfg.rows.map((r, i) => `
+      <tr>
+        <td style="text-align:center;"><strong>${r[0]}</strong></td>
+        <td>${r[1]}</td>
+        <td style="text-align:center;">${r[2]}</td>
+        <td style="text-align:center;">${r[3]}</td>
+        <td><input type="text" class="chk-val" data-item="${r[1]}" placeholder="Isi nilai / status..." /></td>
+      </tr>
+    `).join("");
+  }
+
+  async function submitChecklist() {
+    const s = document.getElementById("selSistem").value;
+    const idx = parseInt(document.getElementById("selTurunan").value || "0", 10);
+    const jam = document.getElementById("selJam").value;
+    const cfg = checklistCatalog[s][idx];
+
+    const items = Array.from(document.querySelectorAll(".chk-val")).map(el => ({
+      item: el.dataset.item,
+      hasil: el.value
+    }));
+
+    const payload = {
+      action: "saveChecklist",
+      ID_Checklist: "CHK-" + Date.now().toString().slice(-6),
+      Tanggal: document.getElementById("inpTanggal").value,
+      Jam_Pengecekan: jam,
+      Gedung: cfg.gedung,
+      Lantai_Area: cfg.lokasi,
+      Sistem: s,
+      Nama_Unit: cfg.label,
+      Teknisi_1: document.getElementById("inpTek1").value || "-",
+      Teknisi_2: document.getElementById("inpTek2").value || "-",
+      Catatan: document.getElementById("inpCatatan").value || "-",
+      Status_Cek_Atasan: "Menunggu Cek Atasan",
+      Nama_Atasan: "",
+      Jabatan_Atasan: "",
+      Tanda_Tangan_Atasan: "",
+      items: items
+    };
+
+    reviewRecords.unshift(payload);
+    renderReviewTable();
+    alert("Checklist tersimpan dan masuk antrean Cek & Tanda Tangan Atasan!");
+
+    if (SCRIPT_URL) {
+      await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
+    }
+  }
+
+  function renderReviewTable() {
+    document.getElementById("tbodyReview").innerHTML = reviewRecords.map(rec => {
+      const isSigned = rec.Status_Cek_Atasan === "Sudah Dicek & Ditandatangani";
+      const badge = isSigned
+        ? `<span class="badge b-ok">Sudah Dicek & Ditandatangani</span>`
+        : `<span class="badge b-wait">Menunggu Cek Atasan</span>`;
+      const sigImg = rec.Tanda_Tangan_Atasan
+        ? `<img src="${rec.Tanda_Tangan_Atasan}" class="sig-preview" alt="TTD" /><br><small>${rec.Nama_Atasan} (${rec.Jabatan_Atasan})</small>`
+        : `<small style="color:#64748b;">Belum ada TTD</small>`;
+      return `<tr>
+        <td><strong>${rec.ID_Checklist}</strong></td>
+        <td>${rec.Tanggal}<br><strong>Jam ${rec.Jam_Pengecekan}</strong></td>
+        <td><strong>${rec.Sistem}</strong><br>${rec.Nama_Unit}</td>
+        <td>${rec.Lantai_Area}</td>
+        <td>Teknisi: ${rec.Teknisi_1}, ${rec.Teknisi_2}<br><small>${rec.Catatan}</small></td>
+        <td>${badge}</td>
+        <td>${sigImg}</td>
+        <td><button class="btn btn-gold btn-sm" onclick="openSignModal('${rec.ID_Checklist}')">Cek & TTD</button></td>
+      </tr>`;
+    }).join("");
+  }
+
+  // SIGNATURE CANVAS LOGIC
+  const canvas = document.getElementById("sigCanvas");
+  const ctx = canvas.getContext("2d");
+  let drawing = false;
+
+  function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return {
+      x: (clientX - rect.left) * (canvas.width / rect.width),
+      y: (clientY - rect.top) * (canvas.height / rect.height)
+    };
+  }
+  canvas.addEventListener("mousedown", e => { drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+  canvas.addEventListener("mousemove", e => { if (!drawing) return; const p = getPos(e); ctx.lineWidth = 2.5; ctx.lineCap = "round"; ctx.strokeStyle = "#0c2d57"; ctx.lineTo(p.x, p.y); ctx.stroke(); });
+  window.addEventListener("mouseup", () => { drawing = false; });
+  canvas.addEventListener("touchstart", e => { e.preventDefault(); drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }, { passive: false });
+  canvas.addEventListener("touchmove", e => { e.preventDefault(); if (!drawing) return; const p = getPos(e); ctx.lineWidth = 2.5; ctx.lineCap = "round"; ctx.strokeStyle = "#0c2d57"; ctx.lineTo(p.x, p.y); ctx.stroke(); }, { passive: false });
+  window.addEventListener("touchend", () => { drawing = false; });
+
+  function clearSig() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+
+  function openSignModal(id) {
+    const rec = reviewRecords.find(r => r.ID_Checklist === id);
+    if (!rec) return;
+    activeSignId = id;
+    document.getElementById("signDetailInfo").innerHTML =
+      `<div><strong>ID:</strong> ${rec.ID_Checklist} | <strong>Jam:</strong> ${rec.Jam_Pengecekan}</div>` +
+      `<div><strong>Unit:</strong> ${rec.Sistem} — ${rec.Nama_Unit}</div>` +
+      `<div><strong>Lokasi:</strong> ${rec.Lantai_Area}</div>` +
+      `<div><strong>Catatan Teknisi:</strong> ${rec.Catatan}</div>`;
+    document.getElementById("signNama").value = rec.Nama_Atasan || "";
+    document.getElementById("signCatatan").value = "";
+    clearSig();
+    document.getElementById("modalSign").classList.add("open");
+  }
+
+  async function saveApproval() {
+    const nama = document.getElementById("signNama").value.trim();
+    const jabatan = document.getElementById("signJabatan").value;
+    const catatanAtasan = document.getElementById("signCatatan").value.trim();
+    if (!nama) { alert("Isi nama atasan pemeriksa terlebih dahulu."); return; }
+
+    const sigDataUrl = canvas.toDataURL("image/png");
+    const rec = reviewRecords.find(r => r.ID_Checklist === activeSignId);
+    if (rec) {
+      rec.Status_Cek_Atasan = "Sudah Dicek & Ditandatangani";
+      rec.Nama_Atasan = nama;
+      rec.Jabatan_Atasan = jabatan;
+      rec.Tanda_Tangan_Atasan = sigDataUrl;
+      if (catatanAtasan) rec.Catatan = `${rec.Catatan} | Atasan: ${catatanAtasan}`;
+    }
+
+    closeModal("modalSign");
+    renderReviewTable();
+    alert("Checklist sudah dicek dan ditandatangani atasan!");
+
+    if (SCRIPT_URL) {
+      await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "approveChecklist",
+          ID_Checklist: activeSignId,
+          Nama_Atasan: nama,
+          Jabatan_Atasan: jabatan,
+          Catatan_Atasan: catatanAtasan,
+          Tanda_Tangan_Atasan: sigDataUrl
+        })
+      });
+    }
+  }
+
+  function showMainView(view, btn) {
+    document.querySelectorAll(".main-panel").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".top-nav button").forEach(b => b.classList.remove("active"));
+    document.getElementById("panel-" + view).classList.add("active");
+    if (btn) btn.classList.add("active");
+  }
+
+  function openConfigModal() {
+    document.getElementById("inputScriptUrl").value = SCRIPT_URL;
+    document.getElementById("modalConfig").classList.add("open");
+  }
+  function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+  function saveScriptUrl() {
+    SCRIPT_URL = document.getElementById("inputScriptUrl").value.trim();
+    localStorage.setItem("KPDJP_CHK_SCRIPT_URL", SCRIPT_URL);
+    updateBadge();
+    closeModal("modalConfig");
+    loadFromSheet();
+  }
+
+  function updateBadge() {
+    const el = document.getElementById("sheetBadge");
+    if (SCRIPT_URL) {
+      el.textContent = "Terhubung Google Sheet";
+      el.style.background = "#166534";
+    } else {
+      el.textContent = "Mode Demo (Siap Konek Sheet)";
+      el.style.background = "rgba(255,255,255,0.16)";
+    }
+  }
+
+  async function loadFromSheet() {
+    if (!SCRIPT_URL) return;
+    try {
+      const res = await fetch(SCRIPT_URL);
+      const json = await res.json();
+      if (json.status === "success" && Array.isArray(json.checklists) && json.checklists.length) {
+        reviewRecords = json.checklists.slice().reverse();
+        renderReviewTable();
+      }
+    } catch (e) {}
+  }
+
+  initFilters();
+  renderReviewTable();
+  updateBadge();
+  loadFromSheet();
+</script>
+</body>
+</html>
