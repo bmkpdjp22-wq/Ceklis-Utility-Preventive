@@ -182,15 +182,15 @@
 
     .top-banner {
       display: grid;
-      grid-template-columns: 138px 1fr;
+      grid-template-columns: 140px 1fr;
       border-bottom: 1.4px solid var(--line);
-      padding-bottom: 3px;
-      margin-bottom: 4px;
+      padding-bottom: 4px;
+      margin-bottom: 5px;
       align-items: center;
     }
     .djp-logo-img {
-      max-width: 132px;
-      max-height: 40px;
+      max-width: 134px;
+      max-height: 42px;
       width: auto;
       height: auto;
       object-fit: contain;
@@ -200,19 +200,19 @@
       width: 100%;
       text-align: center;
       justify-self: center;
-      line-height: 1.2;
+      line-height: 1.25;
     }
     .title-block h1 {
       margin: 0;
-      font-size: 12px;
+      font-size: 14.5px;
       font-weight: 800;
       text-transform: uppercase;
       text-align: center;
     }
     .title-block .sub {
-      font-size: 9.8px;
+      font-size: 11px;
       font-weight: 700;
-      margin-top: 1px;
+      margin-top: 2px;
       text-align: center;
     }
 
@@ -292,7 +292,7 @@
       padding: 2px 2px;
       font-size: 9px;
     }
-    .col-no { width: 22px; text-align: center; }
+    .col-no { width: 24px; text-align: center; }
     .col-item { width: 132px; }
     .col-slot { width: 68px; text-align: center; }
     .divider-right { border-right: 2px solid #0b2d5b !important; }
@@ -311,7 +311,7 @@
     }
     .onoff-row td {
       background: #f8fafc;
-      padding: 1.4px 2px !important;
+      padding: 1.6px 2px !important;
       text-align: center;
     }
     .sec-slot-controls {
@@ -319,9 +319,10 @@
       justify-content: center;
       align-items: center;
       gap: 2px;
+      flex-wrap: nowrap;
     }
     .btn-toggle {
-      padding: 0.5px 4.5px;
+      padding: 0.5px 4px;
       font-size: 7.5px;
       line-height: 1.1;
       border-radius: 2px;
@@ -625,12 +626,12 @@
       <div class="sheet">
         <div>
           <div class="top-banner">
-            <div>
+            <div id="logoSlot">
               <img
                 id="djpLogoImg"
                 class="djp-logo-img"
-                src="./logo-djp.png"
-                data-candidates="./logo-djp.png,./logo-djp.jpg,./logo-djp.jpeg,./logo-djp.webp,./logo.png,./djp.png"
+                src="logo-djp.png"
+                data-candidates="logo-djp.png,./logo-djp.png,logo-djp.jpg,./logo-djp.jpg,logo-djp.jpeg,./logo-djp.jpeg,logo-djp.webp,./logo-djp.webp,logo.png,./logo.png,djp.png,./djp.png"
                 data-idx="0"
                 onerror="tryNextLogoCandidate(this)"
                 alt="Logo DJP"
@@ -861,12 +862,29 @@
     let activePinRole = null;
     const unlockedRoles = { spv: false, chief: false };
 
+    function renderFallbackDjpLogo(container) {
+      if (!container || container.dataset.fallbackDone === "1") return;
+      container.dataset.fallbackDone = "1";
+      container.innerHTML = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 54" width="134" height="40" role="img" aria-label="Logo DJP" style="display:block;">
+          <rect x="1" y="1" width="178" height="52" rx="4" fill="#ffffff" stroke="#0b2d5b" stroke-width="1.5"/>
+          <rect x="6" y="6" width="38" height="42" rx="3" fill="#0b2d5b"/>
+          <circle cx="25" cy="24" r="9" fill="#f2b705"/>
+          <path d="M13 40 L37 40 L33 32 L17 32 Z" fill="#f2b705"/>
+          <text x="52" y="24" font-family="Arial, sans-serif" font-size="13" font-weight="800" fill="#0b2d5b">PAJAK</text>
+          <text x="52" y="38" font-family="Arial, sans-serif" font-size="9" font-weight="700" fill="#334155">DJP • KPDJP</text>
+        </svg>
+      `;
+    }
+
     function tryNextLogoCandidate(imgEl) {
       const candidates = (imgEl.dataset.candidates || "").split(",").map((s) => s.trim()).filter(Boolean);
       let nextIdx = Number(imgEl.dataset.idx || "0") + 1;
       if (nextIdx < candidates.length) {
         imgEl.dataset.idx = String(nextIdx);
         imgEl.src = candidates[nextIdx];
+      } else {
+        renderFallbackDjpLogo(imgEl.parentElement);
       }
     }
 
@@ -968,46 +986,55 @@
       return td;
     }
 
-    function appendPairRows(tbody, unitLeft, unitRight, params, isSecondGroup) {
-      const bannerTr = document.createElement("tr");
-      if (isSecondGroup) bannerTr.classList.add("group-sep-row");
+    function buildOnOffRow(unitLeft, unitRight) {
+      const onOffTr = document.createElement("tr");
+      onOffTr.className = "onoff-row";
+      [unitLeft, unitRight].forEach((uNo, sideIdx) => {
+        TIME_SLOTS.forEach((slot, sIdx) => {
+          const td = document.createElement("td");
+          if (sideIdx === 0 && sIdx === TIME_SLOTS.length - 1) {
+            td.className = "divider-right";
+          }
+          td.innerHTML = `
+            <div class="sec-slot-controls">
+              <button type="button" id="btn_on_u${uNo}_${slot}" class="btn-toggle on" onclick="setUnitSlotMode('${uNo}', '${slot}', 'ON')">ON</button>
+              <button type="button" id="btn_off_u${uNo}_${slot}" class="btn-toggle off" onclick="setUnitSlotMode('${uNo}', '${slot}', 'OFF')">OFF</button>
+            </div>
+          `;
+          onOffTr.appendChild(td);
+        });
+      });
+      return onOffTr;
+    }
 
+    function appendPairRows(tbody, unitLeft, unitRight, params, isSecondGroup) {
       const leftLetter = unitLeft === "1" ? "A" : "C";
       const rightLetter = unitRight === "2" ? "B" : "D";
 
-      const leftBanner = document.createElement("th");
-      leftBanner.className = "unit-banner-cell divider-right";
-      leftBanner.colSpan = 3;
-      leftBanner.textContent = `${leftLetter}. CHILLER No. ${unitLeft}`;
-
-      const rightBanner = document.createElement("th");
-      rightBanner.className = "unit-banner-cell";
-      rightBanner.colSpan = 3;
-      rightBanner.textContent = `${rightLetter}. CHILLER No. ${unitRight}`;
-
       if (!isSecondGroup) {
-        bannerTr.append(leftBanner, rightBanner);
-        tbody.appendChild(bannerTr);
-
-        const onOffTr = document.createElement("tr");
-        onOffTr.className = "onoff-row";
-        [unitLeft, unitRight].forEach((uNo, sideIdx) => {
-          TIME_SLOTS.forEach((slot, sIdx) => {
-            const td = document.createElement("td");
-            if (sideIdx === 0 && sIdx === TIME_SLOTS.length - 1) {
-              td.className = "divider-right";
-            }
-            td.innerHTML = `
-              <div class="sec-slot-controls">
-                <button type="button" id="btn_on_u${uNo}_${slot}" class="btn-toggle on" onclick="setUnitSlotMode('${uNo}', '${slot}', 'ON')">ON</button>
-                <button type="button" id="btn_off_u${uNo}_${slot}" class="btn-toggle off" onclick="setUnitSlotMode('${uNo}', '${slot}', 'OFF')">OFF</button>
-              </div>
-            `;
-            onOffTr.appendChild(td);
+        const onOffTop = document.getElementById("onOffTop");
+        if (onOffTop) {
+          onOffTop.innerHTML = "";
+          [unitLeft, unitRight].forEach((uNo, sideIdx) => {
+            TIME_SLOTS.forEach((slot, sIdx) => {
+              const td = document.createElement("td");
+              if (sideIdx === 0 && sIdx === TIME_SLOTS.length - 1) {
+                td.className = "divider-right";
+              }
+              td.innerHTML = `
+                <div class="sec-slot-controls">
+                  <button type="button" id="btn_on_u${uNo}_${slot}" class="btn-toggle on" onclick="setUnitSlotMode('${uNo}', '${slot}', 'ON')">ON</button>
+                  <button type="button" id="btn_off_u${uNo}_${slot}" class="btn-toggle off" onclick="setUnitSlotMode('${uNo}', '${slot}', 'OFF')">OFF</button>
+                </div>
+              `;
+              onOffTop.appendChild(td);
+            });
           });
-        });
-        tbody.appendChild(onOffTr);
+        }
       } else {
+        const bannerTr = document.createElement("tr");
+        bannerTr.className = "group-sep-row";
+
         const noSpacer = document.createElement("th");
         noSpacer.className = "col-no";
         noSpacer.rowSpan = 3;
@@ -1017,6 +1044,16 @@
         itemSpacer.className = "col-item divider-right";
         itemSpacer.rowSpan = 3;
         itemSpacer.textContent = "ITEM";
+
+        const leftBanner = document.createElement("th");
+        leftBanner.className = "unit-banner-cell divider-right";
+        leftBanner.colSpan = 3;
+        leftBanner.textContent = `${leftLetter}. CHILLER No. ${unitLeft}`;
+
+        const rightBanner = document.createElement("th");
+        rightBanner.className = "unit-banner-cell";
+        rightBanner.colSpan = 3;
+        rightBanner.textContent = `${rightLetter}. CHILLER No. ${unitRight}`;
 
         bannerTr.append(noSpacer, itemSpacer, leftBanner, rightBanner);
         tbody.appendChild(bannerTr);
@@ -1032,24 +1069,7 @@
         });
         tbody.appendChild(subHdrTr);
 
-        const onOffTr = document.createElement("tr");
-        onOffTr.className = "onoff-row";
-        [unitLeft, unitRight].forEach((uNo, sideIdx) => {
-          TIME_SLOTS.forEach((slot, sIdx) => {
-            const td = document.createElement("td");
-            if (sideIdx === 0 && sIdx === TIME_SLOTS.length - 1) {
-              td.className = "divider-right";
-            }
-            td.innerHTML = `
-              <div class="sec-slot-controls">
-                <button type="button" id="btn_on_u${uNo}_${slot}" class="btn-toggle on" onclick="setUnitSlotMode('${uNo}', '${slot}', 'ON')">ON</button>
-                <button type="button" id="btn_off_u${uNo}_${slot}" class="btn-toggle off" onclick="setUnitSlotMode('${uNo}', '${slot}', 'OFF')">OFF</button>
-              </div>
-            `;
-            onOffTr.appendChild(td);
-          });
-        });
-        tbody.appendChild(onOffTr);
+        tbody.appendChild(buildOnOffRow(unitLeft, unitRight));
       }
 
       params.forEach((p) => {
