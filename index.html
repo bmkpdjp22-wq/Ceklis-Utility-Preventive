@@ -182,22 +182,24 @@
 
     .top-banner {
       display: grid;
-      grid-template-columns: 126px 1fr;
+      grid-template-columns: 138px 1fr;
       border-bottom: 1.4px solid var(--line);
       padding-bottom: 3px;
       margin-bottom: 4px;
       align-items: center;
     }
     .djp-logo-img {
-      max-width: 118px;
-      max-height: 34px;
+      max-width: 132px;
+      max-height: 40px;
       width: auto;
       height: auto;
       object-fit: contain;
       display: block;
     }
     .title-block {
+      width: 100%;
       text-align: center;
+      justify-self: center;
       line-height: 1.2;
     }
     .title-block h1 {
@@ -205,11 +207,13 @@
       font-size: 12px;
       font-weight: 800;
       text-transform: uppercase;
+      text-align: center;
     }
     .title-block .sub {
       font-size: 9.8px;
       font-weight: 700;
       margin-top: 1px;
+      text-align: center;
     }
 
     /* Grid Meta Rapi 2 Kolom */
@@ -664,6 +668,12 @@
               <span class="active-ops-badge" id="activeOpsLabel">Chiller</span>
             </div>
 
+            <div class="meta-label">Lokasi / Lantai</div>
+            <div class="meta-val">
+              <span class="meta-colon">:</span>
+              <input type="text" id="lokasi" class="full-field-input" value="Lantai 28" style="font-weight:700;" />
+            </div>
+
             <div class="meta-label">Sistem</div>
             <div class="meta-val">
               <span class="meta-colon">:</span>
@@ -672,12 +682,6 @@
 
             <div class="meta-label"></div>
             <div class="meta-val"></div>
-
-            <div class="meta-label">Lokasi / Lantai</div>
-            <div class="meta-val">
-              <span class="meta-colon">:</span>
-              <input type="text" id="lokasi" class="full-field-input" value="Lantai 28" style="font-weight:700;" />
-            </div>
           </div>
 
           <!-- TABEL GABUNGAN SATU KESATUAN -->
@@ -982,17 +986,7 @@
       rightBanner.textContent = `${rightLetter}. CHILLER No. ${unitRight}`;
 
       if (!isSecondGroup) {
-        const noHdr = document.createElement("th");
-        noHdr.className = "col-no";
-        noHdr.rowSpan = 2;
-        noHdr.textContent = "NO";
-
-        const itemHdr = document.createElement("th");
-        itemHdr.className = "col-item divider-right";
-        itemHdr.rowSpan = 2;
-        itemHdr.textContent = "ITEM";
-
-        bannerTr.append(noHdr, itemHdr, leftBanner, rightBanner);
+        bannerTr.append(leftBanner, rightBanner);
         tbody.appendChild(bannerTr);
 
         const onOffTr = document.createElement("tr");
