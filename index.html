@@ -831,7 +831,7 @@
         <div class="top-action-btns">
           <button type="button" class="btn-primary" onclick="saveData('Draft')">Simpan Draft</button>
           <button type="button" class="btn-gold" onclick="saveData('Submitted')">Submit Checklist</button>
-          <button type="button" class="btn-outline" onclick="window.print()">Cetak 1 Lembar A4</button>
+          <button type="button" class="btn-outline" onclick="printChecklistA4()">Cetak 1 Lembar A4</button>
           <button type="button" class="btn-outline" onclick="clearValues()">Kosongkan Isian</button>
         </div>
       </div>
@@ -986,7 +986,7 @@
                 </div>
                 <div class="pin-sign-zone" id="box_spv" onclick="openPinModal('spv')" title="Klik untuk input PIN & tampilkan TTD SPV">
                   <span id="label_spv">Klik + PIN TTD SPV</span>
-                  <img id="img_spv" class="ttd-img" src="./WhatsApp%20Image%202026-12-09%20at%2015.43.52.jpeg" alt="TTD SPV Operasional" style="display:none;" />
+                  <img id="img_spv" class="ttd-img" src="./WhatsApp%20Image%202026-12-09%20at%2015.43.52.jpeg" alt="TTD SPV Operasional" onerror="this.style.display='none'" style="display:none;" />
                 </div>
                 <div class="sign-inputs">
                   <input type="text" id="spvNama" value="Indra Riyadi" placeholder="Nama Supervisor Op" />
@@ -1000,7 +1000,7 @@
                 </div>
                 <div class="pin-sign-zone" id="box_chief" onclick="openPinModal('chief')" title="Klik untuk input PIN & tampilkan TTD Chief">
                   <span id="label_chief">Klik + PIN TTD Chief</span>
-                  <img id="img_chief" class="ttd-img" src="./WhatsApp%20Image%202026-12-09%20at%2015.43.52%20(1).jpeg" alt="TTD Chief Engineering" style="display:none;" />
+                  <img id="img_chief" class="ttd-img" src="./WhatsApp%20Image%202026-12-09%20at%2015.43.52%20(1).jpeg" alt="TTD Chief Engineering" onerror="this.style.display='none'" style="display:none;" />
                 </div>
                 <div class="sign-inputs">
                   <input type="text" id="chiefNama" value="Rano Setiawan" placeholder="Nama Chief Engineering" />
@@ -1033,6 +1033,7 @@
     const HISTORY_STORAGE_KEY = "ceklis_history_kpdjp_v1";
     const TIME_SLOTS = ["08:00", "14:00", "17:00"];
     const HARI_INDO = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jum'at", "Sabtu"];
+    const DEFAULT_DOC_TITLE = document.title;
 
     const SIGN_CONFIG = {
       spv: {
@@ -1115,6 +1116,29 @@
     let activePinRole = null;
     const unlockedRoles = { spv: false, chief: false };
     let remoteHistoryCache = [];
+
+    function buildChecklistPrintFileName() {
+      const tglVal = document.getElementById("tanggal")?.value || "";
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      const tglPart = tglVal || `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+      const waktuPart = `${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`;
+      const opsLabel = currentOps === "Chiller" ? "chiller" : currentOps.toLowerCase();
+      return `cheklis ${opsLabel} ${tglPart} ${waktuPart}`;
+    }
+
+    function printChecklistA4() {
+      const fileName = buildChecklistPrintFileName();
+      document.title = fileName;
+      window.print();
+      setTimeout(() => {
+        document.title = DEFAULT_DOC_TITLE;
+      }, 1000);
+    }
+
+    window.addEventListener("afterprint", () => {
+      document.title = DEFAULT_DOC_TITLE;
+    });
 
     function renderFallbackDjpLogo(container) {
       if (!container || container.dataset.fallbackDone === "1") return;
@@ -1299,12 +1323,12 @@
 
         const noHdr = document.createElement("th");
         noHdr.className = "col-no";
-        noHdr.rowSpan = 3;
+        noHdr.rowSpan = 2;
         noHdr.textContent = "NO";
 
         const itemHdr = document.createElement("th");
         itemHdr.className = "col-item divider-right";
-        itemHdr.rowSpan = 3;
+        itemHdr.rowSpan = 2;
         itemHdr.textContent = "ITEM";
 
         const leftBanner = document.createElement("th");
