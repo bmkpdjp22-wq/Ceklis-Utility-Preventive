@@ -555,17 +555,36 @@
         page-break-inside: avoid;
         break-inside: avoid;
       }
+      table.checklist {
+        width: 100% !important;
+        table-layout: fixed !important;
+        font-size: 8.6px !important;
+      }
       .val-box {
         border: none !important;
         background: transparent !important;
-        height: 14px !important;
+        height: 13px !important;
+        padding: 0 2px !important;
+      }
+      .slot-input {
+        font-size: 8.6px !important;
+        text-align: center !important;
       }
       .slot-input:disabled { color: #000 !important; }
-      .unit-suffix { color: #000 !important; }
+      .unit-suffix {
+        font-size: 7.8px !important;
+        color: #000 !important;
+      }
+      .active-ops-badge {
+        border: none !important;
+        background: transparent !important;
+        padding: 0 !important;
+        color: #000 !important;
+      }
       .pin-sign-zone {
         border: none !important;
         background: transparent !important;
-        min-height: 38px !important;
+        min-height: 36px !important;
       }
       .sign-inputs input, .meta-val input, .meta-val select, .notes-box textarea {
         border: none !important;
@@ -790,8 +809,8 @@
     const HARI_INDO = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jum'at", "Sabtu"];
 
     const SIGN_CONFIG = {
-      spv: { roleLabel: "Supervisor Op", pin: "1234", imgSrc: "" },
-      chief: { roleLabel: "Chief Engineering", pin: "5678", imgSrc: "" }
+      spv: { roleLabel: "Supervisor Op", pin: "1111", imgSrc: "" },
+      chief: { roleLabel: "Chief Engineering", pin: "1111", imgSrc: "" }
     };
 
     const CHECKLIST_PARAMS = {
@@ -1043,15 +1062,15 @@
         const bannerTr = document.createElement("tr");
         bannerTr.className = "group-sep-row";
 
-        const noSpacer = document.createElement("th");
-        noSpacer.className = "col-no";
-        noSpacer.rowSpan = 3;
-        noSpacer.textContent = "NO";
+        const noHdr = document.createElement("th");
+        noHdr.className = "col-no";
+        noHdr.rowSpan = 2;
+        noHdr.textContent = "NO";
 
-        const itemSpacer = document.createElement("th");
-        itemSpacer.className = "col-item divider-right";
-        itemSpacer.rowSpan = 3;
-        itemSpacer.textContent = "ITEM";
+        const itemHdr = document.createElement("th");
+        itemHdr.className = "col-item divider-right";
+        itemHdr.rowSpan = 2;
+        itemHdr.textContent = "ITEM";
 
         const leftBanner = document.createElement("th");
         leftBanner.className = "unit-banner-cell divider-right";
@@ -1063,7 +1082,7 @@
         rightBanner.colSpan = 3;
         rightBanner.textContent = `${rightLetter}. CHILLER No. ${unitRight}`;
 
-        bannerTr.append(noSpacer, itemSpacer, leftBanner, rightBanner);
+        bannerTr.append(noHdr, itemHdr, leftBanner, rightBanner);
         tbody.appendChild(bannerTr);
 
         const subHdrTr = document.createElement("tr");
@@ -1077,7 +1096,29 @@
         });
         tbody.appendChild(subHdrTr);
 
-        tbody.appendChild(buildOnOffRow(unitLeft, unitRight));
+        const onOffSepTr = document.createElement("tr");
+        onOffSepTr.className = "onoff-row";
+        const noBlank = document.createElement("td");
+        noBlank.className = "col-no";
+        const itemBlank = document.createElement("td");
+        itemBlank.className = "col-item divider-right";
+        onOffSepTr.append(noBlank, itemBlank);
+        [unitLeft, unitRight].forEach((uNo, sideIdx) => {
+          TIME_SLOTS.forEach((slot, sIdx) => {
+            const td = document.createElement("td");
+            if (sideIdx === 0 && sIdx === TIME_SLOTS.length - 1) {
+              td.className = "divider-right";
+            }
+            td.innerHTML = `
+              <div class="sec-slot-controls">
+                <button type="button" id="btn_on_u${uNo}_${slot}" class="btn-toggle on" onclick="setUnitSlotMode('${uNo}', '${slot}', 'ON')">ON</button>
+                <button type="button" id="btn_off_u${uNo}_${slot}" class="btn-toggle off" onclick="setUnitSlotMode('${uNo}', '${slot}', 'OFF')">OFF</button>
+              </div>
+            `;
+            onOffSepTr.appendChild(td);
+          });
+        });
+        tbody.appendChild(onOffSepTr);
       }
 
       params.forEach((p) => {
