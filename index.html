@@ -630,8 +630,8 @@
               <img
                 id="djpLogoImg"
                 class="djp-logo-img"
-                src="logo-djp.png"
-                data-candidates="logo-djp.png,./logo-djp.png,logo-djp.jpg,./logo-djp.jpg,logo-djp.jpeg,./logo-djp.jpeg,logo-djp.webp,./logo-djp.webp,logo.png,./logo.png,djp.png,./djp.png"
+                src="./Logo%20djp%20dengan%20Emblem%20Pita%20Gradien.png"
+                data-candidates="./Logo%20djp%20dengan%20Emblem%20Pita%20Gradien.png,Logo%20djp%20dengan%20Emblem%20Pita%20Gradien.png,./logo-djp.png,logo-djp.png"
                 data-idx="0"
                 onerror="tryNextLogoCandidate(this)"
                 alt="Logo DJP"
@@ -866,13 +866,21 @@
       if (!container || container.dataset.fallbackDone === "1") return;
       container.dataset.fallbackDone = "1";
       container.innerHTML = `
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 54" width="134" height="40" role="img" aria-label="Logo DJP" style="display:block;">
-          <rect x="1" y="1" width="178" height="52" rx="4" fill="#ffffff" stroke="#0b2d5b" stroke-width="1.5"/>
-          <rect x="6" y="6" width="38" height="42" rx="3" fill="#0b2d5b"/>
-          <circle cx="25" cy="24" r="9" fill="#f2b705"/>
-          <path d="M13 40 L37 40 L33 32 L17 32 Z" fill="#f2b705"/>
-          <text x="52" y="24" font-family="Arial, sans-serif" font-size="13" font-weight="800" fill="#0b2d5b">PAJAK</text>
-          <text x="52" y="38" font-family="Arial, sans-serif" font-size="9" font-weight="700" fill="#334155">DJP • KPDJP</text>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 62" width="134" height="38" role="img" aria-label="Logo DJP" style="display:block;">
+          <defs>
+            <linearGradient id="djpGoldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#ffd000"/>
+              <stop offset="100%" stop-color="#ffb800"/>
+            </linearGradient>
+            <linearGradient id="djpBlueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#0b2d5b"/>
+              <stop offset="100%" stop-color="#0055ff"/>
+            </linearGradient>
+          </defs>
+          <rect x="6" y="4" width="54" height="54" rx="13" fill="none" stroke="url(#djpGoldGrad)" stroke-width="10"/>
+          <path d="M12 10 L54 10 L54 22 L24 22 L24 52 L12 52 Z" fill="url(#djpGoldGrad)"/>
+          <path d="M6 34 C6 48 16 58 30 58 L54 58 L54 46 L26 46 C20 46 18 42 18 34 Z" fill="url(#djpBlueGrad)"/>
+          <text x="72" y="46" font-family="Arial, Helvetica, sans-serif" font-size="38" font-weight="700" fill="#072252" letter-spacing="-1">djp</text>
         </svg>
       `;
     }
