@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ceklis Utility Preventive - Kantor Pusat Direktorat Jenderal Pajak</title>
+  <title>CHECKLIST OPERASIONAL SISTEM GEDUNG - Kantor Pusat Direktorat Jenderal Pajak</title>
   <style>
     :root {
       --navy: #0b2d5b;
@@ -577,8 +577,8 @@
     <!-- BILAH KIRI: Daftar Checklist Langsung -->
     <aside class="left-sidebar">
       <div class="sidebar-brand">
-        <h2>CEKLIS UTILITY PREVENTIVE</h2>
-        <p id="sidebarGedungSub">Gedung Maríe Muhammad</p>
+        <h2>CHECKLIST DAN PREVENTIVE UTILITY</h2>
+        <p>Engineering KPDJP</p>
       </div>
 
       <div class="sidebar-card">
@@ -622,11 +622,19 @@
         <div>
           <div class="top-banner">
             <div>
-              <img class="djp-logo-img" src="./logo-djp.png" alt="Logo DJP" />
+              <img
+                id="djpLogoImg"
+                class="djp-logo-img"
+                src="./logo-djp.png"
+                data-candidates="./logo-djp.png,./logo-djp.jpg,./logo-djp.jpeg,./logo-djp.webp,./logo.png,./djp.png"
+                data-idx="0"
+                onerror="tryNextLogoCandidate(this)"
+                alt="Logo DJP"
+              />
             </div>
             <div class="title-block">
-              <h1>CEKLIS UTILITY PREVENTIVE KANTOR PUSAT DIREKTORAT JENDERAL PAJAK</h1>
-              <div class="sub" id="bannerGedungSub">GEDUNG MARÍE MUHAMMAD</div>
+              <h1>CHECKLIST OPERASIONAL SISTEM GEDUNG</h1>
+              <div class="sub">Kantor Pusat Direktorat Jenderal Pajak</div>
             </div>
           </div>
 
@@ -849,6 +857,15 @@
     let activePinRole = null;
     const unlockedRoles = { spv: false, chief: false };
 
+    function tryNextLogoCandidate(imgEl) {
+      const candidates = (imgEl.dataset.candidates || "").split(",").map((s) => s.trim()).filter(Boolean);
+      let nextIdx = Number(imgEl.dataset.idx || "0") + 1;
+      if (nextIdx < candidates.length) {
+        imgEl.dataset.idx = String(nextIdx);
+        imgEl.src = candidates[nextIdx];
+      }
+    }
+
     function setStatusText(msg) {
       const el = document.getElementById("statusMsg");
       el.textContent = msg;
@@ -883,8 +900,6 @@
 
     function onGedungChange() {
       const gedung = document.getElementById("gedungFilter").value;
-      document.getElementById("sidebarGedungSub").textContent = gedung;
-      document.getElementById("bannerGedungSub").textContent = gedung.toUpperCase();
     }
 
     function updateUnitSuffix(inp, suffixEl) {
