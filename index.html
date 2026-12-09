@@ -309,6 +309,10 @@
     .group-sep-row td {
       border-top: 2px solid #0b2d5b !important;
     }
+    .low-hdr-tall {
+      padding-top: 5px !important;
+      padding-bottom: 5px !important;
+    }
     .onoff-row td {
       background: #f8fafc;
       padding: 1.6px 2px !important;
@@ -1064,22 +1068,22 @@
         bannerTr.className = "group-sep-row";
 
         const noHdr = document.createElement("th");
-        noHdr.className = "col-no";
+        noHdr.className = "col-no low-hdr-tall";
         noHdr.rowSpan = 2;
         noHdr.textContent = "NO";
 
         const itemHdr = document.createElement("th");
-        itemHdr.className = "col-item divider-right";
+        itemHdr.className = "col-item divider-right low-hdr-tall";
         itemHdr.rowSpan = 2;
         itemHdr.textContent = "ITEM";
 
         const leftBanner = document.createElement("th");
-        leftBanner.className = "unit-banner-cell divider-right";
+        leftBanner.className = "unit-banner-cell divider-right low-hdr-tall";
         leftBanner.colSpan = 3;
         leftBanner.textContent = `${leftLetter}. CHILLER No. ${unitLeft}`;
 
         const rightBanner = document.createElement("th");
-        rightBanner.className = "unit-banner-cell";
+        rightBanner.className = "unit-banner-cell low-hdr-tall";
         rightBanner.colSpan = 3;
         rightBanner.textContent = `${rightLetter}. CHILLER No. ${unitRight}`;
 
@@ -1090,7 +1094,7 @@
         [unitLeft, unitRight].forEach((uNo, sideIdx) => {
           TIME_SLOTS.forEach((slot, sIdx) => {
             const th = document.createElement("th");
-            th.className = "col-slot" + (sideIdx === 0 && sIdx === TIME_SLOTS.length - 1 ? " divider-right" : "");
+            th.className = "col-slot low-hdr-tall" + (sideIdx === 0 && sIdx === TIME_SLOTS.length - 1 ? " divider-right" : "");
             th.textContent = slot;
             subHdrTr.appendChild(th);
           });
