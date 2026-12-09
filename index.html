@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Check List Operasional - KPDJP</title>
+  <title>Ceklis Utility Preventive - Kantor Pusat Direktorat Jenderal Pajak</title>
   <style>
     :root {
       --navy: #0b2d5b;
@@ -74,6 +74,38 @@
       border-bottom: 1px solid #cbd5e1;
       padding-bottom: 5px;
     }
+
+    /* Daftar Checklist Langsung (Bukan Dropdown) di Bilah Kiri */
+    .ops-menu-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ops-menu-btn {
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 5px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #111;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .ops-menu-btn:hover {
+      border-color: var(--navy);
+      background: #f1f5f9;
+    }
+    .ops-menu-btn.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #ffffff;
+    }
+
     .unit-check-list {
       display: flex;
       flex-direction: column;
@@ -209,18 +241,19 @@
     }
     .title-block h1 {
       margin: 0;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 800;
       text-transform: uppercase;
     }
     .title-block .sub {
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 700;
+      margin-top: 2px;
     }
 
     .meta-grid {
       display: grid;
-      grid-template-columns: 112px 1fr 96px 1fr;
+      grid-template-columns: 108px 1fr 112px 1fr;
       gap: 2.5px 8px;
       margin-bottom: 6px;
       font-size: 10px;
@@ -235,19 +268,14 @@
       font-size: 10px;
       background: #fff;
     }
-    .checklist-trigger-btn {
-      background: #eef4fb;
-      color: var(--navy);
-      border: 1.2px solid var(--navy);
-      border-radius: 3px;
-      padding: 2px 7px;
-      font-size: 10px;
+    .active-ops-badge {
       font-weight: 700;
-      cursor: pointer;
-    }
-    .checklist-trigger-btn:hover {
-      background: var(--navy);
-      color: #fff;
+      color: var(--navy);
+      background: #eef4fb;
+      border: 1px solid #94a3b8;
+      border-radius: 2px;
+      padding: 1.5px 7px;
+      font-size: 10px;
     }
 
     /* Tabel Bersampingan */
@@ -521,7 +549,7 @@
         print-color-adjust: exact;
       }
       .app-shell { display: block !important; }
-      .left-sidebar, .top-action-bar, .onoff-row, .checklist-trigger-btn, .modal-backdrop { display: none !important; }
+      .left-sidebar, .top-action-bar, .onoff-row, .modal-backdrop { display: none !important; }
       .workspace { padding: 0 !important; overflow: visible !important; }
       .sheet {
         width: 100% !important;
@@ -558,11 +586,33 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- BILAH KIRI: Pilihan Unit yang akan diceklis -->
+    <!-- BILAH KIRI: Daftar Checklist Langsung + Unit yang Diceklis -->
     <aside class="left-sidebar">
       <div class="sidebar-brand">
-        <h2>PILIHAN UNIT CHILLER</h2>
-        <p>Gedung Maríe Muhammad • Lt. 28</p>
+        <h2>CEKLIS UTILITY PREVENTIVE</h2>
+        <p id="sidebarGedungSub">Gedung Maríe Muhammad</p>
+      </div>
+
+      <div class="sidebar-card">
+        <h3>Jenis Checklist</h3>
+        <div class="ops-menu-list" id="opsMenuList">
+          <button type="button" class="ops-menu-btn active" data-ops="Chiller" onclick="selectChecklistOps('Chiller')">
+            <span>Chiller</span>
+            <span>›</span>
+          </button>
+          <button type="button" class="ops-menu-btn" data-ops="Pompa Chiller" onclick="selectChecklistOps('Pompa Chiller')">
+            <span>Pompa Chiller</span>
+            <span>›</span>
+          </button>
+          <button type="button" class="ops-menu-btn" data-ops="Kelistrikan" onclick="selectChecklistOps('Kelistrikan')">
+            <span>Kelistrikan</span>
+            <span>›</span>
+          </button>
+          <button type="button" class="ops-menu-btn" data-ops="Sum Pit" onclick="selectChecklistOps('Sum Pit')">
+            <span>Sum Pit</span>
+            <span>›</span>
+          </button>
+        </div>
       </div>
 
       <div class="sidebar-card">
@@ -645,8 +695,8 @@
               </svg>
             </div>
             <div class="title-block">
-              <h1>CHECK LIST OPERASIONAL PERALATAN GEDUNG MARÍE MUHAMMAD</h1>
-              <div class="sub">KANTOR PUSAT DIREKTORAT JENDERAL PAJAK</div>
+              <h1>CEKLIS UTILITY PREVENTIVE KANTOR PUSAT DIREKTORAT JENDERAL PAJAK</h1>
+              <div class="sub" id="bannerGedungSub">GEDUNG MARÍE MUHAMMAD</div>
             </div>
           </div>
 
@@ -670,21 +720,15 @@
             <div class="meta-val">:
               <select id="gedungFilter" onchange="onGedungChange()">
                 <option value="Gedung Maríe Muhammad" selected>Gedung Maríe Muhammad</option>
-                <option value="Cakti">Cakti</option>
-                <option value="Buddhi">Buddhi</option>
-                <option value="Bhakti">Bhakti</option>
+                <option value="Gedung Cakti">Gedung Cakti</option>
+                <option value="Gedung Buddhi">Gedung Buddhi</option>
+                <option value="Gedung Bhakti">Gedung Bhakti</option>
               </select>
             </div>
 
-            <div class="meta-label">Checklist Operasional</div>
+            <div class="meta-label">Checklist Aktif</div>
             <div class="meta-val">:
-              <button type="button" class="checklist-trigger-btn" onclick="focusChecklistSelect()">Checklist Operasional ▾</button>
-              <select id="checklistOpsSelect" onchange="onChecklistOpsChange()">
-                <option value="Chiller" selected>Chiller</option>
-                <option value="Pompa Chiller">Pompa Chiller</option>
-                <option value="Kelistrikan">Kelistrikan</option>
-                <option value="Sum Pit">Sum Pit</option>
-              </select>
+              <span class="active-ops-badge" id="activeOpsLabel">Chiller</span>
             </div>
 
             <div class="meta-label">Lokasi / Lantai / Sistem</div>
@@ -900,31 +944,35 @@
       ]
     };
 
+    let currentOps = "Chiller";
     const unitSelection = { "1": true, "2": true, "3": true, "4": true };
     const unitModes = { "1": {}, "2": {}, "3": {}, "4": {} };
     let activePinRole = null;
     const unlockedRoles = { spv: false, chief: false };
 
-    function focusChecklistSelect() {
-      const sel = document.getElementById("checklistOpsSelect");
-      sel.focus();
-      if (typeof sel.showPicker === "function") {
-        try { sel.showPicker(); } catch (e) {}
-      }
+    function selectChecklistOps(opsName) {
+      currentOps = opsName;
+      document.querySelectorAll(".ops-menu-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.ops === opsName);
+      });
+      document.getElementById("activeOpsLabel").textContent = opsName;
+      syncGedungAndLocation();
+      initAllTables();
     }
 
-    function onGedungChange() {
+    function syncGedungAndLocation() {
       const gedung = document.getElementById("gedungFilter").value;
-      const ops = document.getElementById("checklistOpsSelect").value;
-      const defaultLoc = ops === "Chiller"
+      document.getElementById("sidebarGedungSub").textContent = gedung;
+      document.getElementById("bannerGedungSub").textContent = gedung.toUpperCase();
+
+      const defaultLoc = currentOps === "Chiller"
         ? `Lantai 28 • McQuay Water-Cooled Chiller 220 TR (1 unit Chiller) • ${gedung}`
-        : `${ops} • ${gedung}`;
+        : `${currentOps} • ${gedung}`;
       document.getElementById("lokasi").value = defaultLoc;
     }
 
-    function onChecklistOpsChange() {
-      onGedungChange();
-      initAllTables();
+    function onGedungChange() {
+      syncGedungAndLocation();
     }
 
     function updateUnitSuffix(inp, suffixEl) {
@@ -1083,8 +1131,7 @@
     }
 
     function initAllTables() {
-      const ops = document.getElementById("checklistOpsSelect").value;
-      const params = CHECKLIST_PARAMS[ops] || CHECKLIST_PARAMS["Chiller"];
+      const params = CHECKLIST_PARAMS[currentOps] || CHECKLIST_PARAMS["Chiller"];
       buildPairTable("onOffTop", "bodyTop", "1", "2", params);
       buildPairTable("onOffBottom", "bodyBottom", "3", "4", params);
       ["1", "2", "3", "4"].forEach((uNo) => {
@@ -1135,7 +1182,6 @@
     }
 
     function collectPayload(status) {
-      const ops = document.getElementById("checklistOpsSelect").value;
       const gedung = document.getElementById("gedungFilter").value;
       const readings = {};
 
@@ -1156,13 +1202,13 @@
       return {
         action: "save",
         status,
-        key: "checklist-operasional-kpdjp",
-        nama: `${ops} - ${gedung}`,
+        key: "ceklis-utility-preventive-kpdjp",
+        nama: `${currentOps} - ${gedung}`,
         header: {
           hari: document.getElementById("hari").value,
           tanggal: document.getElementById("tanggal").value,
           gedung,
-          checklistOperasional: ops,
+          checklistOperasional: currentOps,
           lokasi: document.getElementById("lokasi").value.trim()
         },
         timeSlots: TIME_SLOTS,
@@ -1215,7 +1261,10 @@
       }
     }
 
-    window.addEventListener("DOMContentLoaded", initAllTables);
+    window.addEventListener("DOMContentLoaded", () => {
+      syncGedungAndLocation();
+      initAllTables();
+    });
   </script>
 </body>
 </html>
