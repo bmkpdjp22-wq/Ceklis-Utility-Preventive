@@ -13,6 +13,7 @@
       --paper: #ffffff;
       --line: #222222;
       --soft-line: #8c96a4;
+      --box-border: #475569;
       --hdr-bg: #dbe4ef;
       --sec-bg: #e8eff7;
       --on-bg: #15803d;
@@ -75,7 +76,7 @@
       padding-bottom: 5px;
     }
 
-    /* Daftar Checklist Langsung (Bukan Dropdown) di Bilah Kiri */
+    /* Daftar Checklist Langsung di Bilah Kiri */
     .ops-menu-list {
       display: flex;
       flex-direction: column;
@@ -166,7 +167,7 @@
     /* Margin A4: Atas 2cm, Kanan 1.5cm, Bawah 1cm, Kiri 1.5cm */
     .sheet {
       width: 210mm;
-      height: 297mm;
+      min-height: 297mm;
       max-width: 100%;
       margin: 0 auto;
       padding: 20mm 15mm 10mm 15mm;
@@ -176,6 +177,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      gap: 6px;
     }
 
     .top-banner {
@@ -188,7 +190,7 @@
     }
     .djp-logo-svg {
       width: 118px;
-      height: 32px;
+      height: 31px;
       display: block;
     }
     .title-block {
@@ -212,7 +214,7 @@
       display: grid;
       grid-template-columns: 102px 1fr 102px 1fr;
       gap: 3px 10px;
-      margin-bottom: 5px;
+      margin-bottom: 4px;
       font-size: 9.8px;
       align-items: center;
     }
@@ -272,7 +274,7 @@
     table.checklist th,
     table.checklist td {
       border: 1px solid var(--line);
-      padding: 1px 2.5px;
+      padding: 1.2px 2.5px;
       vertical-align: middle;
     }
     table.checklist thead th {
@@ -300,7 +302,7 @@
     }
     .onoff-row td {
       background: #f8fafc;
-      padding: 1px 2px !important;
+      padding: 1.2px 2px !important;
       text-align: center;
     }
     .sec-slot-controls {
@@ -331,19 +333,20 @@
       color: #fff;
     }
 
+    /* Garis Kotak Isian Diperbesar Sedikit */
     .slot-cell {
-      padding: 0.8px 2px !important;
+      padding: 1px 2px !important;
       background: #fff;
     }
     .val-box {
       display: flex;
       align-items: center;
       justify-content: center;
-      border: 1px solid #94a3b8;
+      border: 1.35px solid var(--box-border);
       border-radius: 2px;
       background: #fff;
-      height: 13.8px;
-      padding: 0 2.5px;
+      height: 15.5px;
+      padding: 0 3px;
     }
     .val-box:focus-within {
       border-color: var(--navy);
@@ -351,14 +354,14 @@
     }
     .val-box.is-disabled {
       background: #fee2e2;
-      border-color: #ef4444;
+      border-color: #dc2626;
     }
     .slot-input {
       width: 100%;
       min-width: 0;
       border: none;
       background: transparent;
-      font-size: 8.6px;
+      font-size: 8.8px;
       font-weight: 700;
       text-align: right;
       color: #111;
@@ -382,9 +385,9 @@
       display: inline;
     }
 
-    /* Catatan & TTD Diperbesar Sedikit */
+    /* Catatan & Area Tanda Tangan Ditambah Sedikit */
     .bottom-area {
-      margin-top: 6px;
+      margin-top: 4px;
     }
     .notes-box {
       border: 1px solid var(--line);
@@ -400,7 +403,7 @@
       width: 100%;
       border: none;
       resize: none;
-      height: 34px;
+      height: 38px;
       padding: 3px 7px;
       font-size: 10px;
       font-family: Arial, sans-serif;
@@ -417,21 +420,21 @@
     }
     .sign-col {
       border-right: 1px solid var(--line);
-      padding: 4px 6px;
+      padding: 5px 6px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 92px;
+      min-height: 104px;
     }
     .sign-col:last-child { border-right: none; }
     .sign-title { font-weight: 700; line-height: 1.2; }
     .sign-sub { font-size: 9.2px; color: #333; }
 
     .pin-sign-zone {
-      margin: 3px auto;
-      min-height: 38px;
+      margin: 4px auto;
+      min-height: 46px;
       width: 100%;
-      border: 1px dashed #94a3b8;
+      border: 1.2px dashed #64748b;
       border-radius: 3px;
       background: #f8fafc;
       display: flex;
@@ -449,7 +452,7 @@
       background: #f0fdf4;
     }
     .pin-sign-zone img {
-      max-height: 34px;
+      max-height: 42px;
       max-width: 100%;
       object-fit: contain;
       display: block;
@@ -509,7 +512,7 @@
     @media (max-width: 960px) {
       .app-shell { grid-template-columns: 1fr; }
       .left-sidebar { border-right: none; border-bottom: 1.5px solid #cbd5e1; }
-      .sheet { height: auto; padding: 12px 10px; }
+      .sheet { min-height: auto; padding: 12px 10px; }
       table.checklist { display: block; overflow-x: auto; table-layout: auto; }
     }
     @media print {
@@ -525,7 +528,7 @@
       .workspace { padding: 0 !important; overflow: visible !important; }
       .sheet {
         width: 100% !important;
-        height: 267mm !important;
+        min-height: 267mm !important;
         max-width: 100% !important;
         margin: 0 !important;
         padding: 0 !important;
@@ -537,14 +540,14 @@
       .val-box {
         border: none !important;
         background: transparent !important;
-        height: 12px !important;
+        height: 13px !important;
       }
       .slot-input:disabled { color: #000 !important; }
       .unit-suffix { color: #000 !important; }
       .pin-sign-zone {
         border: none !important;
         background: transparent !important;
-        min-height: 32px !important;
+        min-height: 38px !important;
       }
       .sign-inputs input, .meta-val input, .meta-val select, .notes-box textarea {
         border: none !important;
