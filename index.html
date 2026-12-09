@@ -547,7 +547,12 @@
       }
       .app-shell { display: block !important; }
       .left-sidebar, .top-action-bar, .onoff-row, .modal-backdrop { display: none !important; }
-      .workspace { padding: 0 !important; overflow: visible !important; }
+      .workspace {
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        overflow: visible !important;
+      }
       .sheet {
         width: 100% !important;
         min-height: 267mm !important;
@@ -559,10 +564,33 @@
         page-break-inside: avoid;
         break-inside: avoid;
       }
+      .sheet > div {
+        width: 100% !important;
+      }
+      .top-banner {
+        width: 100% !important;
+        grid-template-columns: 120px 1fr 120px !important;
+        margin-bottom: 6px !important;
+      }
+      .meta-grid {
+        width: 100% !important;
+        margin-bottom: 6px !important;
+        gap: 3px 8px !important;
+      }
+      .tgl-input {
+        width: auto !important;
+      }
+      .tgl-input::-webkit-calendar-picker-indicator {
+        display: none !important;
+      }
       table.checklist {
         width: 100% !important;
         table-layout: fixed !important;
         font-size: 8.6px !important;
+      }
+      table.checklist th,
+      table.checklist td {
+        padding: 1.4px 2.5px !important;
       }
       .val-box {
         border: none !important;
@@ -585,6 +613,15 @@
         padding: 0 !important;
         color: #000 !important;
       }
+      .bottom-area,
+      .notes-box,
+      .notes-box textarea,
+      .sign-grid {
+        width: 100% !important;
+      }
+      .notes-box textarea {
+        height: 44px !important;
+      }
       .pin-sign-zone {
         border: none !important;
         background: transparent !important;
@@ -594,6 +631,7 @@
         border: none !important;
         background: transparent !important;
         color: #000 !important;
+        padding: 0 !important;
         appearance: none;
         -webkit-appearance: none;
       }
