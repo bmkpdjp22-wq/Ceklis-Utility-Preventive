@@ -522,8 +522,10 @@
 
     .pin-sign-zone {
       margin: 4px auto;
-      min-height: 46px;
+      height: 46px;
+      max-height: 46px;
       width: 100%;
+      max-width: 100%;
       border: 1.2px dashed #64748b;
       border-radius: 3px;
       background: #f8fafc;
@@ -531,7 +533,8 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      padding: 2px;
+      padding: 2px 4px;
+      overflow: hidden;
       font-size: 9px;
       font-weight: 700;
       color: var(--navy);
@@ -542,8 +545,10 @@
       background: #f0fdf4;
     }
     .pin-sign-zone img {
-      max-height: 42px;
+      max-height: 40px;
       max-width: 100%;
+      width: auto;
+      height: auto;
       object-fit: contain;
       display: block;
     }
@@ -638,11 +643,11 @@
       .top-banner {
         width: 100% !important;
         grid-template-columns: 120px 1fr 120px !important;
-        margin-bottom: 6px !important;
+        margin-bottom: 5px !important;
       }
       .meta-grid {
         width: 100% !important;
-        margin-bottom: 6px !important;
+        margin-bottom: 5px !important;
         gap: 3px 8px !important;
       }
       .tgl-input {
@@ -654,11 +659,11 @@
       table.checklist {
         width: 100% !important;
         table-layout: fixed !important;
-        font-size: 8.6px !important;
+        font-size: 8.5px !important;
       }
       table.checklist th,
       table.checklist td {
-        padding: 1.4px 2.5px !important;
+        padding: 1.3px 2.5px !important;
       }
       .val-box {
         border: none !important;
@@ -667,7 +672,7 @@
         padding: 0 2px !important;
       }
       .slot-input {
-        font-size: 8.6px !important;
+        font-size: 8.5px !important;
         text-align: center !important;
       }
       .slot-input:disabled { color: #000 !important; }
@@ -688,12 +693,26 @@
         width: 100% !important;
       }
       .notes-box textarea {
-        height: 44px !important;
+        height: 40px !important;
+      }
+      .sign-col {
+        min-height: 92px !important;
+        padding: 4px 5px !important;
       }
       .pin-sign-zone {
         border: none !important;
         background: transparent !important;
-        min-height: 36px !important;
+        height: 36px !important;
+        max-height: 36px !important;
+        margin: 2px auto !important;
+        padding: 0 !important;
+      }
+      .pin-sign-zone img {
+        max-height: 34px !important;
+        max-width: 96% !important;
+        width: auto !important;
+        height: auto !important;
+        object-fit: contain !important;
       }
       .sign-inputs input, .meta-val input, .meta-val select, .notes-box textarea {
         border: none !important;
@@ -909,7 +928,7 @@
                 </div>
                 <div class="pin-sign-zone" id="box_spv" onclick="openPinModal('spv')" title="Klik untuk input PIN & tampilkan TTD SPV">
                   <span id="label_spv">Klik + PIN TTD SPV</span>
-                  <img id="img_spv" alt="TTD SPV" style="display:none;" />
+                  <img id="img_spv" alt="TTD SPV Operasional" style="display:none;" />
                 </div>
                 <div class="sign-inputs">
                   <input type="text" id="spvNama" value="Indra Riyadi" placeholder="Nama Supervisor Op" />
@@ -923,7 +942,7 @@
                 </div>
                 <div class="pin-sign-zone" id="box_chief" onclick="openPinModal('chief')" title="Klik untuk input PIN & tampilkan TTD Chief">
                   <span id="label_chief">Klik + PIN TTD Chief</span>
-                  <img id="img_chief" alt="TTD Chief" style="display:none;" />
+                  <img id="img_chief" alt="TTD Chief Engineering" style="display:none;" />
                 </div>
                 <div class="sign-inputs">
                   <input type="text" id="chiefNama" value="Rano Setiawan" placeholder="Nama Chief Engineering" />
@@ -958,8 +977,16 @@
     const HARI_INDO = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jum'at", "Sabtu"];
 
     const SIGN_CONFIG = {
-      spv: { roleLabel: "Supervisor Op", pin: "1111", imgSrc: "" },
-      chief: { roleLabel: "Chief Engineering", pin: "1111", imgSrc: "" }
+      spv: {
+        roleLabel: "Supervisor Op",
+        pin: "1111",
+        imgSrc: "./WhatsApp%20Image%202026-12-09%20at%2015.43.52.jpeg"
+      },
+      chief: {
+        roleLabel: "Chief Engineering",
+        pin: "1111",
+        imgSrc: "./WhatsApp%20Image%202026-12-09%20at%2015.43.52%20(1).jpeg"
+      }
     };
 
     const CHECKLIST_PARAMS = {
