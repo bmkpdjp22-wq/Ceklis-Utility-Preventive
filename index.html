@@ -13,7 +13,7 @@
       --paper: #ffffff;
       --line: #222222;
       --soft-line: #8c96a4;
-      --box-border: #475569;
+      --box-border: #334155;
       --hdr-bg: #dbe4ef;
       --sec-bg: #e8eff7;
       --on-bg: #15803d;
@@ -268,21 +268,22 @@
       width: 100%;
       border-collapse: collapse;
       table-layout: fixed;
-      font-size: 8.8px;
-      line-height: 1.05;
+      font-size: 9px;
+      line-height: 1.08;
     }
     table.checklist th,
     table.checklist td {
       border: 1px solid var(--line);
-      padding: 1.2px 2.5px;
+      padding: 1.4px 2.5px;
       vertical-align: middle;
     }
-    table.checklist thead th {
+    table.checklist thead th,
+    table.checklist tbody th {
       background: var(--hdr-bg);
       text-align: center;
       font-weight: 700;
-      padding: 1.5px 2px;
-      font-size: 8.8px;
+      padding: 2px 2px;
+      font-size: 9px;
     }
     .col-no { width: 22px; text-align: center; }
     .col-item { width: 132px; }
@@ -294,15 +295,16 @@
       font-size: 9.2px;
       font-weight: 800;
       color: var(--navy);
-      padding: 2px 5px !important;
+      padding: 2.2px 5px !important;
       text-align: left !important;
     }
+    .group-sep-row th,
     .group-sep-row td {
       border-top: 2px solid #0b2d5b !important;
     }
     .onoff-row td {
       background: #f8fafc;
-      padding: 1.2px 2px !important;
+      padding: 1.4px 2px !important;
       text-align: center;
     }
     .sec-slot-controls {
@@ -333,20 +335,20 @@
       color: #fff;
     }
 
-    /* Garis Kotak Isian Diperbesar Sedikit */
+    /* Kotak Isian Diperbesar Sedikit */
     .slot-cell {
-      padding: 1px 2px !important;
+      padding: 1.2px 2.5px !important;
       background: #fff;
     }
     .val-box {
       display: flex;
       align-items: center;
       justify-content: center;
-      border: 1.35px solid var(--box-border);
+      border: 1.5px solid var(--box-border);
       border-radius: 2px;
       background: #fff;
-      height: 15.5px;
-      padding: 0 3px;
+      height: 17px;
+      padding: 0 3.5px;
     }
     .val-box:focus-within {
       border-color: var(--navy);
@@ -361,7 +363,7 @@
       min-width: 0;
       border: none;
       background: transparent;
-      font-size: 8.8px;
+      font-size: 9px;
       font-weight: 700;
       text-align: right;
       color: #111;
@@ -385,17 +387,23 @@
       display: inline;
     }
 
-    /* Catatan & Area Tanda Tangan Ditambah Sedikit */
+    /* Catatan Diperbesar & Garis Kiri-Kanan Menyambung ke Tanda Tangan */
     .bottom-area {
-      margin-top: 4px;
+      margin-top: 0;
+      width: 100%;
     }
     .notes-box {
-      border: 1px solid var(--line);
+      width: 100%;
+      border-top: 1px solid var(--line);
+      border-left: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background: #fff;
     }
     .notes-hdr {
       background: var(--hdr-bg);
       font-weight: 700;
-      padding: 2.5px 7px;
+      padding: 3px 7px;
       font-size: 10px;
       border-bottom: 1px solid var(--line);
     }
@@ -403,13 +411,15 @@
       width: 100%;
       border: none;
       resize: none;
-      height: 38px;
-      padding: 3px 7px;
+      height: 46px;
+      padding: 4px 7px;
       font-size: 10px;
       font-family: Arial, sans-serif;
+      display: block;
     }
 
     .sign-grid {
+      width: 100%;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       border-left: 1px solid var(--line);
@@ -540,7 +550,7 @@
       .val-box {
         border: none !important;
         background: transparent !important;
-        height: 13px !important;
+        height: 14px !important;
       }
       .slot-input:disabled { color: #000 !important; }
       .unit-suffix { color: #000 !important; }
@@ -675,7 +685,7 @@
             </div>
           </div>
 
-          <!-- TABEL GABUNGAN SATU KESATUAN (CHILLER 1 & 2 DI ATAS, CHILLER 3 & 4 DI BAWAH) -->
+          <!-- TABEL GABUNGAN SATU KESATUAN -->
           <table class="checklist" id="unifiedTable">
             <thead>
               <tr>
@@ -696,62 +706,62 @@
             </thead>
             <tbody id="unifiedBody"></tbody>
           </table>
-        </div>
 
-        <div class="bottom-area">
-          <div class="notes-box">
-            <div class="notes-hdr">Catatan :</div>
-            <textarea id="catatan" placeholder=""></textarea>
-          </div>
-
-          <div class="sign-grid">
-            <div class="sign-col">
-              <div>
-                <div class="sign-title">Dilaksanakan oleh,</div>
-                <div class="sign-sub">Teknisi</div>
-              </div>
-              <div class="sign-inputs">
-                <input type="text" id="tek1" placeholder="1. Nama Teknisi" />
-                <input type="text" id="tek2" placeholder="2. Nama Teknisi" />
-              </div>
+          <div class="bottom-area">
+            <div class="notes-box">
+              <div class="notes-hdr">Catatan :</div>
+              <textarea id="catatan" placeholder=""></textarea>
             </div>
 
-            <div class="sign-col">
-              <div>
-                <div class="sign-title">Dikoreksi oleh,</div>
-                <div class="sign-sub">Leader</div>
+            <div class="sign-grid">
+              <div class="sign-col">
+                <div>
+                  <div class="sign-title">Dilaksanakan oleh,</div>
+                  <div class="sign-sub">Teknisi</div>
+                </div>
+                <div class="sign-inputs">
+                  <input type="text" id="tek1" placeholder="1. Nama Teknisi" />
+                  <input type="text" id="tek2" placeholder="2. Nama Teknisi" />
+                </div>
               </div>
-              <div class="sign-inputs">
-                <input type="text" id="lead1" placeholder="1. Nama Leader" />
-                <input type="text" id="lead2" placeholder="2. Nama Leader" />
-              </div>
-            </div>
 
-            <div class="sign-col">
-              <div>
-                <div class="sign-title">Dibuat oleh,</div>
+              <div class="sign-col">
+                <div>
+                  <div class="sign-title">Dikoreksi oleh,</div>
+                  <div class="sign-sub">Leader</div>
+                </div>
+                <div class="sign-inputs">
+                  <input type="text" id="lead1" placeholder="1. Nama Leader" />
+                  <input type="text" id="lead2" placeholder="2. Nama Leader" />
+                </div>
               </div>
-              <div class="pin-sign-zone" id="box_spv" onclick="openPinModal('spv')" title="Klik untuk input PIN & tampilkan TTD SPV">
-                <span id="label_spv">Klik + PIN TTD SPV</span>
-                <img id="img_spv" alt="TTD SPV" style="display:none;" />
-              </div>
-              <div class="sign-inputs">
-                <input type="text" id="spvNama" value="Indra Riyadi" placeholder="Nama Supervisor Op" />
-                <input type="text" id="spvJab" value="Supervisor Op" readonly />
-              </div>
-            </div>
 
-            <div class="sign-col">
-              <div>
-                <div class="sign-title">Mengetahui,</div>
+              <div class="sign-col">
+                <div>
+                  <div class="sign-title">Dibuat oleh,</div>
+                </div>
+                <div class="pin-sign-zone" id="box_spv" onclick="openPinModal('spv')" title="Klik untuk input PIN & tampilkan TTD SPV">
+                  <span id="label_spv">Klik + PIN TTD SPV</span>
+                  <img id="img_spv" alt="TTD SPV" style="display:none;" />
+                </div>
+                <div class="sign-inputs">
+                  <input type="text" id="spvNama" value="Indra Riyadi" placeholder="Nama Supervisor Op" />
+                  <input type="text" id="spvJab" value="Supervisor Op" readonly />
+                </div>
               </div>
-              <div class="pin-sign-zone" id="box_chief" onclick="openPinModal('chief')" title="Klik untuk input PIN & tampilkan TTD Chief">
-                <span id="label_chief">Klik + PIN TTD Chief</span>
-                <img id="img_chief" alt="TTD Chief" style="display:none;" />
-              </div>
-              <div class="sign-inputs">
-                <input type="text" id="chiefNama" value="Rano Setiawan" placeholder="Nama Chief Engineering" />
-                <input type="text" id="chiefJab" value="Chief Engineering" readonly />
+
+              <div class="sign-col">
+                <div>
+                  <div class="sign-title">Mengetahui,</div>
+                </div>
+                <div class="pin-sign-zone" id="box_chief" onclick="openPinModal('chief')" title="Klik untuk input PIN & tampilkan TTD Chief">
+                  <span id="label_chief">Klik + PIN TTD Chief</span>
+                  <img id="img_chief" alt="TTD Chief" style="display:none;" />
+                </div>
+                <div class="sign-inputs">
+                  <input type="text" id="chiefNama" value="Rano Setiawan" placeholder="Nama Chief Engineering" />
+                  <input type="text" id="chiefJab" value="Chief Engineering" readonly />
+                </div>
               </div>
             </div>
           </div>
@@ -1002,18 +1012,20 @@
         });
         tbody.appendChild(onOffTr);
       } else {
-        const subHdrTr = document.createElement("tr");
         const noSpacer = document.createElement("th");
         noSpacer.className = "col-no";
+        noSpacer.rowSpan = 3;
         noSpacer.textContent = "NO";
 
         const itemSpacer = document.createElement("th");
         itemSpacer.className = "col-item divider-right";
+        itemSpacer.rowSpan = 3;
         itemSpacer.textContent = "ITEM";
 
         bannerTr.append(noSpacer, itemSpacer, leftBanner, rightBanner);
         tbody.appendChild(bannerTr);
 
+        const subHdrTr = document.createElement("tr");
         [unitLeft, unitRight].forEach((uNo, sideIdx) => {
           TIME_SLOTS.forEach((slot, sIdx) => {
             const th = document.createElement("th");
@@ -1026,11 +1038,6 @@
 
         const onOffTr = document.createElement("tr");
         onOffTr.className = "onoff-row";
-        const blank1 = document.createElement("td");
-        const blank2 = document.createElement("td");
-        blank2.className = "divider-right";
-        onOffTr.append(blank1, blank2);
-
         [unitLeft, unitRight].forEach((uNo, sideIdx) => {
           TIME_SLOTS.forEach((slot, sIdx) => {
             const td = document.createElement("td");
