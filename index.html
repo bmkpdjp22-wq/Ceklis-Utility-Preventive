@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Check List Operasional Chiller - Gedung Maríe Muhammad</title>
+  <title>Check List Operasional - KPDJP</title>
   <style>
     :root {
       --navy: #0b2d5b;
@@ -27,14 +27,14 @@
       font-size: 12px;
     }
 
-    /* Layout Utama: Bilah Kiri + Lembar Kerja Kanan */
+    /* Layout Utama: Bilah Kiri + Area Kerja Kanan */
     .app-shell {
       display: grid;
       grid-template-columns: 245px 1fr;
       min-height: 100vh;
     }
 
-    /* Bilah Kiri (Pilihan Unit yang akan diceklis) */
+    /* Bilah Kiri */
     .left-sidebar {
       background: #ffffff;
       border-right: 1.5px solid #cbd5e1;
@@ -119,11 +119,6 @@
       gap: 6px;
       margin-top: 8px;
     }
-    .sidebar-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
 
     button {
       border: none;
@@ -147,9 +142,37 @@
       line-height: 1.35;
     }
 
+    /* Area Kanan: Aksi Lembar di Atas Lembar Checklist */
     .workspace {
       padding: 12px;
       overflow-x: auto;
+    }
+    .top-action-bar {
+      width: 210mm;
+      max-width: 100%;
+      margin: 0 auto 10px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    }
+    .top-action-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--navy);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .top-action-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
     }
 
     /* Margin A4: Atas 2cm, Kanan 1.5cm, Bawah 1cm, Kiri 1.5cm */
@@ -197,8 +220,8 @@
 
     .meta-grid {
       display: grid;
-      grid-template-columns: 105px 1fr 90px 1fr;
-      gap: 2px 8px;
+      grid-template-columns: 112px 1fr 96px 1fr;
+      gap: 2.5px 8px;
       margin-bottom: 6px;
       font-size: 10px;
       align-items: center;
@@ -212,8 +235,22 @@
       font-size: 10px;
       background: #fff;
     }
+    .checklist-trigger-btn {
+      background: #eef4fb;
+      color: var(--navy);
+      border: 1.2px solid var(--navy);
+      border-radius: 3px;
+      padding: 2px 7px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .checklist-trigger-btn:hover {
+      background: var(--navy);
+      color: #fff;
+    }
 
-    /* Tabel Bersampingan (Atas: Chiller 1 & 2, Bawah: Chiller 3 & 4) */
+    /* Tabel Bersampingan */
     .tables-stack {
       display: flex;
       flex-direction: column;
@@ -291,7 +328,6 @@
       color: #fff;
     }
 
-    /* Kotak angka + satuan otomatis di samping angka */
     .slot-cell {
       padding: 1px 2px !important;
       background: #fff;
@@ -342,8 +378,6 @@
     .unit-suffix.visible {
       display: inline;
     }
-
-    /* Status unit tidak dipilih dari bilah kiri */
     .unit-unchecked-overlay {
       background: #f1f5f9 !important;
       color: #64748b;
@@ -487,7 +521,7 @@
         print-color-adjust: exact;
       }
       .app-shell { display: block !important; }
-      .left-sidebar, .onoff-row, .modal-backdrop { display: none !important; }
+      .left-sidebar, .top-action-bar, .onoff-row, .checklist-trigger-btn, .modal-backdrop { display: none !important; }
       .workspace { padding: 0 !important; overflow: visible !important; }
       .sheet {
         width: 100% !important;
@@ -573,9 +607,14 @@
         </div>
       </div>
 
-      <div class="sidebar-card">
-        <h3>Aksi Lembar</h3>
-        <div class="sidebar-actions">
+      <div id="statusMsg">1 Lembar A4 • Margin (2 / 1,5 / 1 / 1,5 cm)</div>
+    </aside>
+
+    <!-- AREA KANAN: Aksi Lembar di Atas Lembar Checklist -->
+    <main class="workspace">
+      <div class="top-action-bar">
+        <div class="top-action-title">Aksi Lembar</div>
+        <div class="top-action-btns">
           <button type="button" class="btn-primary" onclick="saveData('Draft')">Simpan Draft</button>
           <button type="button" class="btn-gold" onclick="saveData('Submitted')">Submit Checklist</button>
           <button type="button" class="btn-outline" onclick="window.print()">Cetak 1 Lembar A4</button>
@@ -583,11 +622,6 @@
         </div>
       </div>
 
-      <div id="statusMsg">1 Lembar A4 • Margin (2 / 1,5 / 1 / 1,5 cm)</div>
-    </aside>
-
-    <!-- LEMBAR KERJA KANAN (1 LEMBAR A4) -->
-    <main class="workspace">
       <div class="sheet">
         <div>
           <div class="top-banner">
@@ -632,14 +666,31 @@
               <input type="date" id="tanggal" value="2026-12-09" />
             </div>
 
-            <div class="meta-label">Jenis Pekerjaan</div>
-            <div class="meta-val">: <input type="text" id="jenisPekerjaan" value="Harian (Per-Waktu)" style="width:185px;" /></div>
+            <div class="meta-label">Gedung</div>
+            <div class="meta-val">:
+              <select id="gedungFilter" onchange="onGedungChange()">
+                <option value="Gedung Maríe Muhammad" selected>Gedung Maríe Muhammad</option>
+                <option value="Cakti">Cakti</option>
+                <option value="Buddhi">Buddhi</option>
+                <option value="Bhakti">Bhakti</option>
+              </select>
+            </div>
 
-            <div class="meta-label">System / Unit</div>
-            <div class="meta-val">: <input type="text" id="systemName" value="McQuay Water-Cooled Chiller 220 TR (1 Unit Chiller)" style="width:270px; font-weight:700;" /></div>
+            <div class="meta-label">Checklist Operasional</div>
+            <div class="meta-val">:
+              <button type="button" class="checklist-trigger-btn" onclick="focusChecklistSelect()">Checklist Operasional ▾</button>
+              <select id="checklistOpsSelect" onchange="onChecklistOpsChange()">
+                <option value="Chiller" selected>Chiller</option>
+                <option value="Pompa Chiller">Pompa Chiller</option>
+                <option value="Kelistrikan">Kelistrikan</option>
+                <option value="Sum Pit">Sum Pit</option>
+              </select>
+            </div>
 
-            <div class="meta-label">Lokasi</div>
-            <div class="meta-val">: <input type="text" id="lokasi" value="Lantai 28 Gedung Maríe Muhammad" style="width:215px; font-weight:700;" /></div>
+            <div class="meta-label">Lokasi / Lantai / Sistem</div>
+            <div class="meta-val">:
+              <input type="text" id="lokasi" value="Lantai 28 • McQuay Water-Cooled Chiller 220 TR (1 unit Chiller)" style="width:310px; font-weight:700;" />
+            </div>
           </div>
 
           <div class="tables-stack">
@@ -786,31 +837,100 @@
       chief: { roleLabel: "Chief Engineering", pin: "5678", imgSrc: "" }
     };
 
-    const WATER_COOLED_PARAMS = [
-      { no: "1", item: "RLA", sat: "%" },
-      { no: "2", item: "Suction Super Heat", sat: "°C" },
-      { no: "3", item: "Discharge Super Heat", sat: "°C" },
-      { no: "4", item: "Sub Cooling", sat: "°C" },
-      { no: "5", item: "Liquid Line Temperature", sat: "°C" },
-      { no: "6", item: "Oil Level", sat: "%" },
-      { no: "7", item: "Entring Evap.", sat: "°C" },
-      { no: "8", item: "Living Evap.", sat: "°C" },
-      { no: "9", item: "Delta Temp Evap", sat: "°C" },
-      { no: "10", item: "Entring Cond.", sat: "°C" },
-      { no: "11", item: "Living Cond.", sat: "°C" },
-      { no: "12", item: "Delta Temp Cond.", sat: "°C" },
-      { no: "13", item: "Set Point", sat: "°C" }
-    ];
+    const CHECKLIST_PARAMS = {
+      "Chiller": [
+        { no: "1", item: "RLA", sat: "%" },
+        { no: "2", item: "Suction Super Heat", sat: "°C" },
+        { no: "3", item: "Discharge Super Heat", sat: "°C" },
+        { no: "4", item: "Sub Cooling", sat: "°C" },
+        { no: "5", item: "Liquid Line Temperature", sat: "°C" },
+        { no: "6", item: "Oil Level", sat: "%" },
+        { no: "7", item: "Entring Evap.", sat: "°C" },
+        { no: "8", item: "Living Evap.", sat: "°C" },
+        { no: "9", item: "Delta Temp Evap", sat: "°C" },
+        { no: "10", item: "Entring Cond.", sat: "°C" },
+        { no: "11", item: "Living Cond.", sat: "°C" },
+        { no: "12", item: "Delta Temp Cond.", sat: "°C" },
+        { no: "13", item: "Set Point", sat: "°C" }
+      ],
+      "Pompa Chiller": [
+        { no: "1", item: "Status Pompa", sat: "" },
+        { no: "2", item: "Arus R", sat: "A" },
+        { no: "3", item: "Arus S", sat: "A" },
+        { no: "4", item: "Arus T", sat: "A" },
+        { no: "5", item: "Tegangan R-S", sat: "V" },
+        { no: "6", item: "Tegangan S-T", sat: "V" },
+        { no: "7", item: "Tegangan T-R", sat: "V" },
+        { no: "8", item: "Pressure Suction", sat: "bar" },
+        { no: "9", item: "Pressure Discharge", sat: "bar" },
+        { no: "10", item: "Temperatur Bearing", sat: "°C" },
+        { no: "11", item: "Temperatur Body Motor", sat: "°C" },
+        { no: "12", item: "Getaran / Kebocoran", sat: "" },
+        { no: "13", item: "Kebersihan Unit", sat: "" }
+      ],
+      "Kelistrikan": [
+        { no: "1", item: "Tegangan R-N", sat: "V" },
+        { no: "2", item: "Tegangan S-N", sat: "V" },
+        { no: "3", item: "Tegangan T-N", sat: "V" },
+        { no: "4", item: "Tegangan R-S", sat: "V" },
+        { no: "5", item: "Tegangan S-T", sat: "V" },
+        { no: "6", item: "Tegangan T-R", sat: "V" },
+        { no: "7", item: "Arus R", sat: "A" },
+        { no: "8", item: "Arus S", sat: "A" },
+        { no: "9", item: "Arus T", sat: "A" },
+        { no: "10", item: "Arus Netral (N)", sat: "A" },
+        { no: "11", item: "Frekuensi", sat: "Hz" },
+        { no: "12", item: "Daya Aktif", sat: "kW" },
+        { no: "13", item: "Suhu Panel / Busbar", sat: "°C" }
+      ],
+      "Sum Pit": [
+        { no: "1", item: "Level Air Sum Pit", sat: "%" },
+        { no: "2", item: "Status Pompa 1", sat: "" },
+        { no: "3", item: "Status Pompa 2", sat: "" },
+        { no: "4", item: "Arus Pompa 1", sat: "A" },
+        { no: "5", item: "Arus Pompa 2", sat: "A" },
+        { no: "6", item: "Float Switch / Otomatis", sat: "" },
+        { no: "7", item: "Check Valve / Piping", sat: "" },
+        { no: "8", item: "Kondisi Bak / Lumpur", sat: "" },
+        { no: "9", item: "Bau / Ventilasi", sat: "" },
+        { no: "10", item: "Panel Kontrol Sum Pit", sat: "" },
+        { no: "11", item: "Alarm Level Tinggi", sat: "" },
+        { no: "12", item: "Kebersihan Area", sat: "" },
+        { no: "13", item: "Keterangan Kondisi", sat: "" }
+      ]
+    };
 
     const unitSelection = { "1": true, "2": true, "3": true, "4": true };
     const unitModes = { "1": {}, "2": {}, "3": {}, "4": {} };
     let activePinRole = null;
     const unlockedRoles = { spv: false, chief: false };
 
+    function focusChecklistSelect() {
+      const sel = document.getElementById("checklistOpsSelect");
+      sel.focus();
+      if (typeof sel.showPicker === "function") {
+        try { sel.showPicker(); } catch (e) {}
+      }
+    }
+
+    function onGedungChange() {
+      const gedung = document.getElementById("gedungFilter").value;
+      const ops = document.getElementById("checklistOpsSelect").value;
+      const defaultLoc = ops === "Chiller"
+        ? `Lantai 28 • McQuay Water-Cooled Chiller 220 TR (1 unit Chiller) • ${gedung}`
+        : `${ops} • ${gedung}`;
+      document.getElementById("lokasi").value = defaultLoc;
+    }
+
+    function onChecklistOpsChange() {
+      onGedungChange();
+      initAllTables();
+    }
+
     function updateUnitSuffix(inp, suffixEl) {
       const val = inp.value.trim();
       const isOff = inp.disabled || val.toUpperCase() === "OFF" || val === "-";
-      if (!isOff && val !== "") {
+      if (!isOff && val !== "" && suffixEl.textContent.trim() !== "") {
         suffixEl.classList.add("visible");
       } else {
         suffixEl.classList.remove("visible");
@@ -923,7 +1043,7 @@
       return td;
     }
 
-    function buildPairTable(onOffRowId, bodyId, unitLeft, unitRight) {
+    function buildPairTable(onOffRowId, bodyId, unitLeft, unitRight, params) {
       const onOffRow = document.getElementById(onOffRowId);
       onOffRow.innerHTML = "";
 
@@ -946,7 +1066,7 @@
       const tbody = document.getElementById(bodyId);
       tbody.innerHTML = "";
 
-      WATER_COOLED_PARAMS.forEach((p) => {
+      params.forEach((p) => {
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td class="col-no">${p.no}</td>
@@ -963,8 +1083,13 @@
     }
 
     function initAllTables() {
-      buildPairTable("onOffTop", "bodyTop", "1", "2");
-      buildPairTable("onOffBottom", "bodyBottom", "3", "4");
+      const ops = document.getElementById("checklistOpsSelect").value;
+      const params = CHECKLIST_PARAMS[ops] || CHECKLIST_PARAMS["Chiller"];
+      buildPairTable("onOffTop", "bodyTop", "1", "2", params);
+      buildPairTable("onOffBottom", "bodyBottom", "3", "4", params);
+      ["1", "2", "3", "4"].forEach((uNo) => {
+        if (!unitSelection[uNo]) toggleUnitCheck(uNo, false);
+      });
     }
 
     function openPinModal(role) {
@@ -1010,10 +1135,13 @@
     }
 
     function collectPayload(status) {
+      const ops = document.getElementById("checklistOpsSelect").value;
+      const gedung = document.getElementById("gedungFilter").value;
       const readings = {};
+
       document.querySelectorAll(".slot-input").forEach((inp) => {
         const { unit, row, slot } = inp.dataset;
-        const uKey = `Chiller_${unit}`;
+        const uKey = `Unit_${unit}`;
         if (!readings[uKey]) {
           readings[uKey] = {
             identitas: "McQuay Water-Cooled Chiller 220 TR (1 unit Chiller)",
@@ -1028,13 +1156,13 @@
       return {
         action: "save",
         status,
-        key: "chiller-mcquay-220tr-lt28",
-        nama: "McQuay Water-Cooled Chiller 220 TR - Gedung Maríe Muhammad",
+        key: "checklist-operasional-kpdjp",
+        nama: `${ops} - ${gedung}`,
         header: {
           hari: document.getElementById("hari").value,
           tanggal: document.getElementById("tanggal").value,
-          system: document.getElementById("systemName").value.trim(),
-          jenisPekerjaan: document.getElementById("jenisPekerjaan").value.trim(),
+          gedung,
+          checklistOperasional: ops,
           lokasi: document.getElementById("lokasi").value.trim()
         },
         timeSlots: TIME_SLOTS,
@@ -1081,7 +1209,7 @@
         document.getElementById("statusMsg").textContent =
           data && data.ok === false
             ? (data.message || "Gagal menyimpan.")
-            : `Tersimpan (${status}) untuk ${payload.header.hari}, ${payload.header.tanggal}.`;
+            : `Tersimpan (${status}) • ${payload.header.gedung} (${payload.header.checklistOperasional}).`;
       } catch (err) {
         document.getElementById("statusMsg").textContent = `Gagal mengirim ke endpoint: ${err.message}`;
       }
