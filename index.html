@@ -521,9 +521,9 @@
     .sign-sub { font-size: 9.2px; color: #333; }
 
     .pin-sign-zone {
-      margin: 4px auto;
-      height: 46px;
-      max-height: 46px;
+      margin: 3px auto;
+      height: 48px;
+      max-height: 48px;
       width: 100%;
       max-width: 100%;
       border: 1.2px dashed #64748b;
@@ -544,13 +544,14 @@
       border-color: #16a34a;
       background: #f0fdf4;
     }
-    .pin-sign-zone img {
-      max-height: 40px;
+    .pin-sign-zone canvas {
+      max-height: 44px;
       max-width: 100%;
       width: auto;
       height: auto;
-      object-fit: contain;
       display: block;
+      image-rendering: -webkit-optimize-contrast;
+      image-rendering: crisp-edges;
     }
 
     .sign-inputs { display: flex; flex-direction: column; gap: 2px; margin-top: 3px; }
@@ -602,7 +603,7 @@
 
     @page {
       size: A4 portrait;
-      margin: 20mm 15mm 10mm 15mm;
+      margin: 12mm 12mm 10mm 12mm;
     }
     @media (max-width: 960px) {
       .app-shell { grid-template-columns: 1fr; }
@@ -628,12 +629,15 @@
       }
       .sheet {
         width: 100% !important;
-        min-height: 267mm !important;
+        min-height: 0 !important;
+        height: auto !important;
         max-width: 100% !important;
         margin: 0 !important;
         padding: 0 !important;
         border: none !important;
         box-shadow: none !important;
+        justify-content: flex-start !important;
+        gap: 4px !important;
         page-break-inside: avoid;
         break-inside: avoid;
       }
@@ -642,13 +646,29 @@
       }
       .top-banner {
         width: 100% !important;
-        grid-template-columns: 120px 1fr 120px !important;
-        margin-bottom: 5px !important;
+        grid-template-columns: 110px 1fr 110px !important;
+        padding-bottom: 3px !important;
+        margin-bottom: 4px !important;
+      }
+      .djp-logo-img {
+        max-height: 34px !important;
+      }
+      .title-block h1 {
+        font-size: 13px !important;
+      }
+      .title-block .sub {
+        font-size: 10px !important;
+        margin-top: 1px !important;
       }
       .meta-grid {
         width: 100% !important;
-        margin-bottom: 5px !important;
-        gap: 3px 8px !important;
+        margin-bottom: 4px !important;
+        gap: 2px 8px !important;
+        font-size: 9px !important;
+      }
+      .hari-input {
+        width: auto !important;
+        min-width: 42px;
       }
       .tgl-input {
         width: auto !important;
@@ -659,25 +679,38 @@
       table.checklist {
         width: 100% !important;
         table-layout: fixed !important;
-        font-size: 8.5px !important;
+        font-size: 8px !important;
+        line-height: 1.04 !important;
       }
       table.checklist th,
       table.checklist td {
-        padding: 1.3px 2.5px !important;
+        padding: 1px 2px !important;
+      }
+      table.checklist thead th,
+      table.checklist tbody th {
+        padding: 1.5px 2px !important;
+        font-size: 8px !important;
+      }
+      .unit-banner-cell {
+        font-size: 8.2px !important;
+        padding: 1.5px 4px !important;
+      }
+      .slot-cell {
+        padding: 0.8px 2px !important;
       }
       .val-box {
         border: none !important;
         background: transparent !important;
-        height: 13px !important;
+        height: 12px !important;
         padding: 0 2px !important;
       }
       .slot-input {
-        font-size: 8.5px !important;
+        font-size: 8px !important;
         text-align: center !important;
       }
       .slot-input:disabled { color: #000 !important; }
       .unit-suffix {
-        font-size: 7.8px !important;
+        font-size: 7.5px !important;
         color: #000 !important;
       }
       .active-ops-badge {
@@ -685,6 +718,7 @@
         background: transparent !important;
         padding: 0 !important;
         color: #000 !important;
+        font-size: 9px !important;
       }
       .bottom-area,
       .notes-box,
@@ -692,27 +726,46 @@
       .sign-grid {
         width: 100% !important;
       }
+      .notes-hdr {
+        padding: 2px 6px !important;
+        font-size: 8.8px !important;
+      }
       .notes-box textarea {
-        height: 40px !important;
+        height: 30px !important;
+        padding: 2px 6px !important;
+        font-size: 8.8px !important;
+      }
+      .sign-grid {
+        font-size: 8.8px !important;
       }
       .sign-col {
-        min-height: 92px !important;
-        padding: 4px 5px !important;
+        min-height: 78px !important;
+        padding: 3px 4px !important;
+      }
+      .sign-sub {
+        font-size: 8px !important;
       }
       .pin-sign-zone {
         border: none !important;
         background: transparent !important;
-        height: 36px !important;
-        max-height: 36px !important;
-        margin: 2px auto !important;
+        height: 38px !important;
+        max-height: 38px !important;
+        margin: 1px auto !important;
         padding: 0 !important;
       }
-      .pin-sign-zone img {
-        max-height: 34px !important;
+      .pin-sign-zone canvas {
+        max-height: 36px !important;
         max-width: 96% !important;
         width: auto !important;
         height: auto !important;
-        object-fit: contain !important;
+      }
+      .sign-inputs {
+        gap: 1px !important;
+        margin-top: 1px !important;
+      }
+      .sign-inputs input {
+        font-size: 8.4px !important;
+        line-height: 1.15 !important;
       }
       .sign-inputs input, .meta-val input, .meta-val select, .notes-box textarea {
         border: none !important;
@@ -928,7 +981,7 @@
                 </div>
                 <div class="pin-sign-zone" id="box_spv" onclick="openPinModal('spv')" title="Klik untuk input PIN & tampilkan TTD SPV">
                   <span id="label_spv">Klik + PIN TTD SPV</span>
-                  <img id="img_spv" alt="TTD SPV Operasional" style="display:none;" />
+                  <canvas id="canvas_spv" width="320" height="110" style="display:none;"></canvas>
                 </div>
                 <div class="sign-inputs">
                   <input type="text" id="spvNama" value="Indra Riyadi" placeholder="Nama Supervisor Op" />
@@ -942,7 +995,7 @@
                 </div>
                 <div class="pin-sign-zone" id="box_chief" onclick="openPinModal('chief')" title="Klik untuk input PIN & tampilkan TTD Chief">
                   <span id="label_chief">Klik + PIN TTD Chief</span>
-                  <img id="img_chief" alt="TTD Chief Engineering" style="display:none;" />
+                  <canvas id="canvas_chief" width="320" height="110" style="display:none;"></canvas>
                 </div>
                 <div class="sign-inputs">
                   <input type="text" id="chiefNama" value="Rano Setiawan" placeholder="Nama Chief Engineering" />
@@ -979,7 +1032,7 @@
     const SIGN_CONFIG = {
       spv: {
         roleLabel: "Supervisor Op",
-        pin: "1111",
+        pin: "2222",
         imgSrc: "./WhatsApp%20Image%202026-12-09%20at%2015.43.52.jpeg"
       },
       chief: {
@@ -988,6 +1041,87 @@
         imgSrc: "./WhatsApp%20Image%202026-12-09%20at%2015.43.52%20(1).jpeg"
       }
     };
+
+    function drawSignatureToCanvas(role) {
+      const cfg = SIGN_CONFIG[role];
+      const canvas = document.getElementById(`canvas_${role}`);
+      const lbl = document.getElementById(`label_${role}`);
+      if (!canvas || !cfg) return;
+
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      if (!cfg.imgSrc) {
+        lbl.style.display = "block";
+        lbl.textContent = `TERVERIFIKASI (${cfg.roleLabel})`;
+        canvas.style.display = "none";
+        return;
+      }
+
+      const img = new Image();
+      img.onload = function () {
+        const tempCanvas = document.createElement("canvas");
+        tempCanvas.width = img.naturalWidth || img.width;
+        tempCanvas.height = img.naturalHeight || img.height;
+        const tctx = tempCanvas.getContext("2d");
+        tctx.drawImage(img, 0, 0);
+
+        const imgData = tctx.getImageData(0, 0, tempCanvas.width, tempCanvas.height);
+        const data = imgData.data;
+        let minX = tempCanvas.width, minY = tempCanvas.height, maxX = 0, maxY = 0;
+        let foundInk = false;
+
+        for (let y = 0; y < tempCanvas.height; y++) {
+          for (let x = 0; x < tempCanvas.width; x++) {
+            const idx = (y * tempCanvas.width + x) * 4;
+            const r = data[idx], g = data[idx + 1], b = data[idx + 2], a = data[idx + 3];
+            if (a > 20 && (r < 210 || g < 210 || b < 210)) {
+              foundInk = true;
+              if (x < minX) minX = x;
+              if (y < minY) minY = y;
+              if (x > maxX) maxX = x;
+              if (y > maxY) maxY = y;
+            }
+          }
+        }
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+
+        if (foundInk && maxX > minX && maxY > minY) {
+          const pad = 6;
+          const sx = Math.max(0, minX - pad);
+          const sy = Math.max(0, minY - pad);
+          const sw = Math.min(tempCanvas.width - sx, (maxX - minX) + pad * 2);
+          const sh = Math.min(tempCanvas.height - sy, (maxY - minY) + pad * 2);
+
+          const scale = Math.min((w - 16) / sw, (h - 10) / sh);
+          const dw = sw * scale;
+          const dh = sh * scale;
+          const dx = (w - dw) / 2;
+          const dy = (h - dh) / 2;
+
+          ctx.drawImage(tempCanvas, sx, sy, sw, sh, dx, dy, dw, dh);
+        } else {
+          const scale = Math.min((w - 16) / tempCanvas.width, (h - 10) / tempCanvas.height);
+          const dw = tempCanvas.width * scale;
+          const dh = tempCanvas.height * scale;
+          ctx.drawImage(tempCanvas, (w - dw) / 2, (h - dh) / 2, dw, dh);
+        }
+
+        lbl.style.display = "none";
+        canvas.style.display = "block";
+      };
+      img.onerror = function () {
+        lbl.style.display = "block";
+        lbl.textContent = `TERVERIFIKASI (${cfg.roleLabel})`;
+        canvas.style.display = "none";
+      };
+      img.src = cfg.imgSrc;
+    }
 
     const CHECKLIST_PARAMS = {
       "Chiller": [
@@ -1324,18 +1458,8 @@
       if (entered === cfg.pin) {
         unlockedRoles[activePinRole] = true;
         const box = document.getElementById(`box_${activePinRole}`);
-        const lbl = document.getElementById(`label_${activePinRole}`);
-        const img = document.getElementById(`img_${activePinRole}`);
-
         box.classList.add("verified");
-        if (cfg.imgSrc) {
-          img.src = cfg.imgSrc;
-          img.style.display = "block";
-          lbl.style.display = "none";
-        } else {
-          lbl.style.display = "block";
-          lbl.textContent = `TERVERIFIKASI (${cfg.roleLabel})`;
-        }
+        drawSignatureToCanvas(activePinRole);
         closePinModal();
       } else {
         document.getElementById("pinError").textContent = "PIN tidak sesuai. Silakan coba lagi.";
