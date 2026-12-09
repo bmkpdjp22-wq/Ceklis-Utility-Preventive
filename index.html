@@ -544,12 +544,11 @@
       border-color: #16a34a;
       background: #f0fdf4;
     }
-    .pin-sign-zone img.ttd-img {
+    .pin-sign-zone svg {
       max-height: 46px;
       max-width: 100%;
       width: auto;
       height: auto;
-      object-fit: contain;
       display: block;
     }
 
@@ -676,6 +675,7 @@
         display: none !important;
       }
       table.checklist {
+        display: table !important;
         width: 100% !important;
         table-layout: fixed !important;
         font-size: 7.5px !important;
@@ -752,12 +752,11 @@
         margin: 1px auto !important;
         padding: 0 !important;
       }
-      .pin-sign-zone img.ttd-img {
+      .pin-sign-zone svg {
         max-height: 32px !important;
         max-width: 96% !important;
         width: auto !important;
         height: auto !important;
-        object-fit: contain !important;
       }
       .sign-inputs {
         gap: 0.5px !important;
@@ -986,7 +985,7 @@
                 </div>
                 <div class="pin-sign-zone" id="box_spv" onclick="openPinModal('spv')" title="Klik untuk input PIN & tampilkan TTD SPV">
                   <span id="label_spv">Klik + PIN TTD SPV</span>
-                  <img id="img_spv" class="ttd-img" src="./WhatsApp%20Image%202026-12-09%20at%2015.43.52.jpeg" alt="TTD SPV Operasional" style="display:none;" />
+                  <div id="ttd_spv_svg_wrap" style="display:none;width:100%;height:100%;align-items:center;justify-content:center;"></div>
                 </div>
                 <div class="sign-inputs">
                   <input type="text" id="spvNama" value="Indra Riyadi" placeholder="Nama Supervisor Op" />
@@ -1000,7 +999,7 @@
                 </div>
                 <div class="pin-sign-zone" id="box_chief" onclick="openPinModal('chief')" title="Klik untuk input PIN & tampilkan TTD Chief">
                   <span id="label_chief">Klik + PIN TTD Chief</span>
-                  <img id="img_chief" class="ttd-img" src="./WhatsApp%20Image%202026-12-09%20at%2015.43.52%20(1).jpeg" alt="TTD Chief Engineering" style="display:none;" />
+                  <div id="ttd_chief_svg_wrap" style="display:none;width:100%;height:100%;align-items:center;justify-content:center;"></div>
                 </div>
                 <div class="sign-inputs">
                   <input type="text" id="chiefNama" value="Rano Setiawan" placeholder="Nama Chief Engineering" />
@@ -1037,15 +1036,33 @@
     const SIGN_CONFIG = {
       spv: {
         roleLabel: "Supervisor Op",
-        pin: "2222",
-        imgSrc: "./WhatsApp%20Image%202026-12-09%20at%2015.43.52.jpeg"
+        pin: "2222"
       },
       chief: {
         roleLabel: "Chief Engineering",
-        pin: "1111",
-        imgSrc: "./WhatsApp%20Image%202026-12-09%20at%2015.43.52%20(1).jpeg"
+        pin: "1111"
       }
     };
+
+    function renderTtdSpvSvg(container) {
+      if (!container) return;
+      container.innerHTML = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 70" width="160" height="44" role="img" aria-label="TTD Supervisor Op">
+          <path d="M24 52 C38 22, 56 10, 62 18 C67 25, 44 54, 52 56 C59 58, 86 24, 96 28 C104 31, 88 52, 98 50 C110 48, 134 22, 152 26 C168 30, 145 50, 162 46 C178 42, 196 34, 218 36" fill="none" stroke="#0f172a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M110 42 C135 38, 175 36, 212 40" fill="none" stroke="#1e293b" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+
+    function renderTtdChiefSvg(container) {
+      if (!container) return;
+      container.innerHTML = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 70" width="160" height="44" role="img" aria-label="TTD Chief Engineering">
+          <path d="M26 18 C48 14, 72 16, 58 32 C46 46, 30 54, 44 54 C58 54, 82 28, 96 32 C108 36, 98 50, 112 46 C128 42, 148 24, 166 28 C180 31, 168 48, 184 44 C196 41, 206 38, 216 39" fill="none" stroke="#0f172a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M36 46 C82 43, 148 42, 208 45" fill="none" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
 
     const CHECKLIST_PARAMS = {
       "Chiller": [
@@ -1299,12 +1316,12 @@
 
         const noHdr = document.createElement("th");
         noHdr.className = "col-no";
-        noHdr.rowSpan = 3;
+        noHdr.rowSpan = 2;
         noHdr.textContent = "NO";
 
         const itemHdr = document.createElement("th");
         itemHdr.className = "col-item divider-right";
-        itemHdr.rowSpan = 3;
+        itemHdr.rowSpan = 2;
         itemHdr.textContent = "ITEM";
 
         const leftBanner = document.createElement("th");
@@ -1383,16 +1400,14 @@
         unlockedRoles[activePinRole] = true;
         const box = document.getElementById(`box_${activePinRole}`);
         const lbl = document.getElementById(`label_${activePinRole}`);
-        const img = document.getElementById(`img_${activePinRole}`);
+        const wrap = document.getElementById(`ttd_${activePinRole}_svg_wrap`);
 
         box.classList.add("verified");
-        if (img && cfg.imgSrc) {
-          img.src = cfg.imgSrc;
-          img.style.display = "block";
-          if (lbl) lbl.style.display = "none";
-        } else if (lbl) {
-          lbl.style.display = "block";
-          lbl.textContent = `TERVERIFIKASI (${cfg.roleLabel})`;
+        if (lbl) lbl.style.display = "none";
+        if (wrap) {
+          if (activePinRole === "spv") renderTtdSpvSvg(wrap);
+          if (activePinRole === "chief") renderTtdChiefSvg(wrap);
+          wrap.style.display = "flex";
         }
         closePinModal();
       } else {
