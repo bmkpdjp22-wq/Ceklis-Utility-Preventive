@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Check List Operasional Chiller Water Cooled - Gedung Maríe Muhammad</title>
+  <title>Check List Operasional Chiller - Gedung Maríe Muhammad</title>
   <style>
     :root {
       --navy: #0b2d5b;
       --gold: #f2b705;
       --bg: #eef2f7;
       --paper: #ffffff;
-      --line: #333333;
+      --line: #222222;
       --soft-line: #8c96a4;
       --hdr-bg: #dbe4ef;
       --sec-bg: #e8eff7;
@@ -20,93 +20,141 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 10px;
+      padding: 12px;
       font-family: Arial, Helvetica, sans-serif;
       background: var(--bg);
       color: #111;
-      font-size: 10.5px;
+      font-size: 12.5px;
     }
     .toolbar {
-      max-width: 1020px;
-      margin: 0 auto 8px;
+      max-width: 1080px;
+      margin: 0 auto 10px;
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 8px;
       justify-content: space-between;
       align-items: center;
       background: #fff;
-      padding: 7px 12px;
-      border-radius: 5px;
+      padding: 9px 14px;
+      border-radius: 6px;
       border: 1px solid #cbd5e1;
     }
     .toolbar-left {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 8px;
       align-items: center;
     }
     button {
       border: none;
-      border-radius: 4px;
-      padding: 6px 11px;
-      font-size: 11px;
-      font-weight: bold;
+      border-radius: 5px;
+      padding: 8px 13px;
+      font-size: 12px;
+      font-weight: 700;
       cursor: pointer;
     }
     .btn-primary { background: var(--navy); color: #fff; }
     .btn-gold { background: var(--gold); color: #111; }
     .btn-outline { background: #fff; color: var(--navy); border: 1px solid var(--navy); }
-    #statusMsg { font-size: 11px; color: var(--navy); font-weight: 600; }
+    #statusMsg { font-size: 12px; color: var(--navy); font-weight: 700; }
 
+    .unit-picker-bar {
+      max-width: 1080px;
+      margin: 0 auto 10px;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 9px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .unit-picker-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .unit-picker-label {
+      font-weight: 700;
+      color: var(--navy);
+      font-size: 12px;
+      margin-right: 2px;
+    }
+    .unit-chip-btn {
+      padding: 5px 10px;
+      font-size: 11.5px;
+      border-radius: 4px;
+      border: 1px solid #94a3b8;
+      background: #f8fafc;
+      color: #1e293b;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .unit-chip-btn.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+
+    /* Margin halaman A4: Atas 2cm, Kanan 1.5cm, Bawah 1cm, Kiri 1.5cm */
     .sheet {
-      max-width: 1020px;
+      width: 210mm;
+      min-height: 297mm;
+      max-width: 100%;
       margin: 0 auto;
+      padding: 20mm 15mm 10mm 15mm;
       background: var(--paper);
       border: 1.2px solid var(--line);
-      padding: 8px 10px 10px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
+
     .top-banner {
       display: grid;
-      grid-template-columns: 128px 1fr;
-      border-bottom: 1.2px solid var(--line);
-      padding-bottom: 5px;
-      margin-bottom: 5px;
+      grid-template-columns: 138px 1fr;
+      border-bottom: 1.5px solid var(--line);
+      padding-bottom: 6px;
+      margin-bottom: 7px;
       align-items: center;
     }
     .djp-logo-svg {
-      width: 122px;
-      height: 36px;
+      width: 132px;
+      height: 40px;
       display: block;
     }
     .title-block {
       text-align: center;
-      line-height: 1.25;
+      line-height: 1.3;
     }
     .title-block h1 {
       margin: 0;
-      font-size: 13px;
+      font-size: 14.5px;
       font-weight: 800;
       text-transform: uppercase;
     }
     .title-block .sub {
-      font-size: 10.5px;
+      font-size: 11.5px;
       font-weight: 700;
     }
+
     .meta-grid {
       display: grid;
-      grid-template-columns: 115px 1fr;
-      gap: 2px 8px;
-      margin-bottom: 6px;
-      font-size: 10.5px;
+      grid-template-columns: 125px 1fr;
+      gap: 3px 8px;
+      margin-bottom: 8px;
+      font-size: 11.5px;
     }
-    .meta-label { font-weight: 700; color: #222; }
+    .meta-label { font-weight: 700; color: #111; }
     .meta-val { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
     .meta-val input, .meta-val select {
       border: 1px solid var(--soft-line);
-      border-radius: 2px;
-      padding: 2px 5px;
-      font-size: 10.5px;
+      border-radius: 3px;
+      padding: 2px 6px;
+      font-size: 11.5px;
       background: #fff;
     }
 
@@ -114,60 +162,63 @@
       width: 100%;
       border-collapse: collapse;
       table-layout: fixed;
-      font-size: 9.5px;
-      line-height: 1.15;
+      font-size: 11px;
+      line-height: 1.2;
     }
     table.checklist th,
     table.checklist td {
       border: 1px solid var(--line);
-      padding: 1.5px 4px;
+      padding: 2.5px 5px;
       vertical-align: middle;
     }
     table.checklist thead th {
       background: var(--hdr-bg);
       text-align: center;
       font-weight: 700;
-      padding: 2px 3px;
+      padding: 3.5px 4px;
+      font-size: 11px;
     }
-    .col-no { width: 26px; text-align: center; }
-    .col-item { width: 175px; }
-    .col-ident { width: 78px; text-align: center; }
-    .col-sat { width: 46px; text-align: center; }
-    .col-slot { width: 125px; }
+    .col-no { width: 32px; text-align: center; }
+    .col-item { width: 195px; }
+    .col-ident { width: 82px; text-align: center; }
+    .col-sat { width: 52px; text-align: center; }
+    .col-slot { width: 132px; }
 
     .sec-row td {
       background: var(--sec-bg);
       font-weight: 700;
-      padding: 2px 5px;
-      font-size: 9.8px;
+      padding: 3.5px 6px;
+      font-size: 11.5px;
     }
     .sec-flex {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
     }
-    .sec-flex input {
-      width: 42px;
+    .sec-flex select, .sec-flex input {
       border: 1px solid #64748b;
-      border-radius: 2px;
+      border-radius: 3px;
       background: #fff;
       font-weight: 700;
-      font-size: 9.8px;
-      padding: 0 4px;
+      font-size: 11px;
+      padding: 1.5px 5px;
+    }
+    .sec-flex input.unit-no-input {
+      width: 46px;
       text-align: center;
     }
     .sec-slot-controls {
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
     }
     .btn-toggle {
-      padding: 1px 7px;
-      font-size: 9px;
+      padding: 2px 8px;
+      font-size: 10px;
       line-height: 1.25;
-      border-radius: 2px;
+      border-radius: 3px;
       border: 1px solid #64748b;
       background: #fff;
       color: #1e293b;
@@ -186,16 +237,16 @@
     }
 
     .slot-cell {
-      padding: 1px 3px !important;
+      padding: 2px 4px !important;
       background: #fff;
     }
     .slot-input {
       width: 100%;
-      height: 17px;
+      height: 21px;
       border: 1px solid #94a3b8;
       border-radius: 2px;
-      padding: 0 4px;
-      font-size: 9.5px;
+      padding: 1px 5px;
+      font-size: 11px;
       font-weight: 600;
       text-align: center;
       background: #ffffff;
@@ -214,24 +265,26 @@
       cursor: not-allowed;
     }
 
+    .bottom-area {
+      margin-top: 8px;
+    }
     .notes-box {
-      margin-top: 5px;
       border: 1px solid var(--line);
     }
     .notes-hdr {
       background: var(--hdr-bg);
       font-weight: 700;
-      padding: 2px 6px;
-      font-size: 9.8px;
+      padding: 3px 7px;
+      font-size: 11px;
       border-bottom: 1px solid var(--line);
     }
     .notes-box textarea {
       width: 100%;
       border: none;
-      resize: none;
-      height: 26px;
-      padding: 3px 6px;
-      font-size: 10px;
+      resize: vertical;
+      min-height: 36px;
+      padding: 4px 7px;
+      font-size: 11px;
       font-family: Arial, sans-serif;
     }
 
@@ -242,36 +295,102 @@
       border-right: 1px solid var(--line);
       border-bottom: 1px solid var(--line);
       text-align: center;
-      font-size: 9.5px;
+      font-size: 11px;
     }
     .sign-col {
       border-right: 1px solid var(--line);
-      padding: 3px 6px;
+      padding: 5px 6px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 64px;
+      min-height: 98px;
     }
     .sign-col:last-child { border-right: none; }
-    .sign-title { font-weight: 700; line-height: 1.15; }
-    .sign-sub { font-size: 9px; color: #333; }
-    .sign-inputs { display: flex; flex-direction: column; gap: 2px; margin-top: 14px; }
+    .sign-title { font-weight: 700; line-height: 1.2; }
+    .sign-sub { font-size: 10px; color: #333; }
+
+    .pin-sign-zone {
+      margin: 4px auto;
+      min-height: 44px;
+      width: 100%;
+      border: 1px dashed #94a3b8;
+      border-radius: 4px;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 2px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    .pin-sign-zone.verified {
+      border-style: solid;
+      border-color: #16a34a;
+      background: #f0fdf4;
+    }
+    .pin-sign-zone img {
+      max-height: 40px;
+      max-width: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .sign-inputs { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; }
     .sign-inputs input {
       width: 100%;
       border: 1px solid #cbd5e1;
       border-radius: 2px;
-      padding: 1px 4px;
-      font-size: 9.5px;
+      padding: 2px 5px;
+      font-size: 10.5px;
       text-align: center;
       font-weight: 600;
     }
 
+    /* Modal PIN */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #fff;
+      border-radius: 8px;
+      width: 100%;
+      max-width: 340px;
+      padding: 18px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+      border-top: 4px solid var(--navy);
+    }
+    .modal-card h3 { margin: 0 0 6px; font-size: 15px; color: var(--navy); }
+    .modal-card p { margin: 0 0 12px; font-size: 12px; color: #475569; }
+    .modal-card input[type="password"] {
+      width: 100%;
+      padding: 9px 10px;
+      font-size: 15px;
+      letter-spacing: 4px;
+      text-align: center;
+      border: 1.5px solid #94a3b8;
+      border-radius: 5px;
+      margin-bottom: 10px;
+    }
+    .modal-err { color: #b91c1c; font-size: 11.5px; font-weight: 700; min-height: 16px; margin-bottom: 8px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
     @page {
       size: A4 portrait;
-      margin: 5mm;
+      margin: 20mm 15mm 10mm 15mm;
     }
     @media (max-width: 820px) {
       body { padding: 6px; }
+      .sheet { padding: 12px 10px; min-height: auto; }
       table.checklist { display: block; overflow-x: auto; table-layout: auto; }
       .sign-grid { grid-template-columns: repeat(2, 1fr); }
     }
@@ -283,39 +402,39 @@
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
-      .toolbar, .btn-toggle { display: none !important; }
+      .toolbar, .unit-picker-bar, .btn-toggle, .modal-backdrop { display: none !important; }
       .sheet {
-        max-width: 100% !important;
         width: 100% !important;
-        border: 1px solid #000 !important;
+        min-height: auto !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
         box-shadow: none !important;
-        padding: 4px 6px !important;
         page-break-inside: avoid;
         break-inside: avoid;
       }
       .slot-input {
         border: none !important;
-        height: 13px !important;
+        height: 16px !important;
         padding: 0 2px !important;
-        font-size: 8.5px !important;
+        font-size: 10px !important;
       }
       .slot-input:disabled {
         background: transparent !important;
         color: #000 !important;
       }
-      table.checklist { font-size: 8.2px !important; line-height: 1.05 !important; }
-      table.checklist th, table.checklist td { padding: 0.8px 3px !important; }
-      .sec-row td { padding: 1px 4px !important; font-size: 8.5px !important; }
-      .notes-box { margin-top: 3px !important; }
-      .notes-box textarea { height: 18px !important; font-size: 8.5px !important; }
-      .sign-col { min-height: 48px !important; padding: 2px 4px !important; }
-      .sign-inputs { margin-top: 10px !important; }
-      .sign-inputs input, .meta-val input, .meta-val select, .sec-flex input {
+      .pin-sign-zone {
+        border: none !important;
+        background: transparent !important;
+        min-height: 38px !important;
+      }
+      .sign-inputs input, .meta-val input, .meta-val select, .sec-flex select, .sec-flex input, .notes-box textarea {
         border: none !important;
         background: transparent !important;
         color: #000 !important;
-        padding: 0 !important;
-        font-size: 8.5px !important;
+        appearance: none;
+        -webkit-appearance: none;
       }
     }
   </style>
@@ -326,128 +445,172 @@
       <button class="btn-primary" onclick="saveData('Draft')">Simpan Draft</button>
       <button class="btn-gold" onclick="saveData('Submitted')">Submit Checklist</button>
       <button class="btn-outline" onclick="clearValues()">Kosongkan Isian</button>
-      <button class="btn-outline" onclick="window.print()">Cetak 1 Lembar A4</button>
+      <button class="btn-outline" onclick="window.print()">Cetak A4</button>
     </div>
-    <div id="statusMsg">Siap diisi teknisi (A4 - 1 Halaman)</div>
+    <div id="statusMsg">Mode: 2 Unit Chiller / Hari • Margin A4 (2 / 1.5 / 1 / 1.5 cm)</div>
+  </div>
+
+  <div class="unit-picker-bar">
+    <div class="unit-picker-group">
+      <span class="unit-picker-label">Pilih Unit Chiller 1:</span>
+      <button type="button" class="unit-chip-btn active" data-slot="0" data-unit="1" onclick="selectUnit(0, this)">Chiller No. 1</button>
+      <button type="button" class="unit-chip-btn" data-slot="0" data-unit="2" onclick="selectUnit(0, this)">Chiller No. 2</button>
+      <button type="button" class="unit-chip-btn" data-slot="0" data-unit="3" onclick="selectUnit(0, this)">Chiller No. 3</button>
+      <button type="button" class="unit-chip-btn" data-slot="0" data-unit="4" onclick="selectUnit(0, this)">Chiller No. 4</button>
+    </div>
+
+    <div class="unit-picker-group">
+      <span class="unit-picker-label">Pilih Unit Chiller 2:</span>
+      <button type="button" class="unit-chip-btn" data-slot="1" data-unit="1" onclick="selectUnit(1, this)">Chiller No. 1</button>
+      <button type="button" class="unit-chip-btn active" data-slot="1" data-unit="2" onclick="selectUnit(1, this)">Chiller No. 2</button>
+      <button type="button" class="unit-chip-btn" data-slot="1" data-unit="3" onclick="selectUnit(1, this)">Chiller No. 3</button>
+      <button type="button" class="unit-chip-btn" data-slot="1" data-unit="4" onclick="selectUnit(1, this)">Chiller No. 4</button>
+    </div>
   </div>
 
   <div class="sheet">
-    <div class="top-banner">
-      <div>
-        <svg class="djp-logo-svg" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" aria-label="Logo DJP">
-          <defs>
-            <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#f6b900" />
-              <stop offset="100%" stop-color="#ffe600" />
-            </linearGradient>
-            <linearGradient id="navyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#152b69" />
-              <stop offset="100%" stop-color="#233b82" />
-            </linearGradient>
-          </defs>
-          <rect x="6" y="7" width="46" height="46" rx="11" fill="none" stroke="url(#goldGrad)" stroke-width="11" />
-          <path d="M 10 29 A 23 23 0 0 1 52 29" fill="none" stroke="url(#goldGrad)" stroke-width="11" stroke-linecap="round" />
-          <path d="M 52 29 A 23 23 0 0 1 10 35" fill="none" stroke="url(#navyGrad)" stroke-width="11" stroke-linecap="round" />
-          <path d="M 10 35 L 10 18 A 11 11 0 0 1 21 7" fill="none" stroke="url(#goldGrad)" stroke-width="11" stroke-linecap="round" />
-          <text x="64" y="45" font-family="Arial, Helvetica, sans-serif" font-size="38" font-weight="700" fill="#182b67" letter-spacing="-1">djp</text>
-        </svg>
+    <div>
+      <div class="top-banner">
+        <div>
+          <svg class="djp-logo-svg" viewBox="0 0 220 66" xmlns="http://www.w3.org/2000/svg" aria-label="Logo DJP">
+            <defs>
+              <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#f6b900" />
+                <stop offset="100%" stop-color="#ffe600" />
+              </linearGradient>
+              <linearGradient id="navyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#152b69" />
+                <stop offset="100%" stop-color="#233b82" />
+              </linearGradient>
+            </defs>
+            <rect x="6" y="7" width="46" height="46" rx="11" fill="none" stroke="url(#goldGrad)" stroke-width="11" />
+            <path d="M 10 29 A 23 23 0 0 1 52 29" fill="none" stroke="url(#goldGrad)" stroke-width="11" stroke-linecap="round" />
+            <path d="M 52 29 A 23 23 0 0 1 10 35" fill="none" stroke="url(#navyGrad)" stroke-width="11" stroke-linecap="round" />
+            <path d="M 10 35 L 10 18 A 11 11 0 0 1 21 7" fill="none" stroke="url(#goldGrad)" stroke-width="11" stroke-linecap="round" />
+            <text x="64" y="45" font-family="Arial, Helvetica, sans-serif" font-size="38" font-weight="700" fill="#182b67" letter-spacing="-1">djp</text>
+          </svg>
+        </div>
+        <div class="title-block">
+          <h1>CHECK LIST OPERASIONAL PERALATAN GEDUNG MARÍE MUHAMMAD</h1>
+          <div class="sub">KANTOR PUSAT DIREKTORAT JENDERAL PAJAK</div>
+        </div>
       </div>
-      <div class="title-block">
-        <h1>CHECK LIST OPERASIONAL PERALATAN GEDUNG MARÍE MUHAMMAD</h1>
-        <div class="sub">KANTOR PUSAT DIREKTORAT JENDERAL PAJAK</div>
+
+      <div class="meta-grid">
+        <div class="meta-label">Hari / Tanggal</div>
+        <div class="meta-val">
+          <select id="hari">
+            <option>Senin</option>
+            <option>Selasa</option>
+            <option selected>Rabu</option>
+            <option>Kamis</option>
+            <option>Jum'at</option>
+            <option>Sabtu</option>
+            <option>Minggu</option>
+          </select>
+          <span>,</span>
+          <input type="date" id="tanggal" value="2026-12-09" />
+        </div>
+
+        <div class="meta-label">System</div>
+        <div class="meta-val">: <input type="text" id="systemName" value="CHILLER WATER COOLED" style="width:220px; font-weight:700;" /></div>
+
+        <div class="meta-label">Jenis Pekerjaan</div>
+        <div class="meta-val">: <input type="text" id="jenisPekerjaan" value="Harian (Per-Waktu)" style="width:220px;" /></div>
+
+        <div class="meta-label">Lokasi</div>
+        <div class="meta-val">: <input type="text" id="lokasi" value="Lantai 28 Gedung Maríe Muhammad" style="width:265px; font-weight:700;" /></div>
       </div>
+
+      <table class="checklist" id="chillerTable">
+        <thead>
+          <tr>
+            <th class="col-no" rowspan="2">NO</th>
+            <th class="col-item" rowspan="2">ITEM</th>
+            <th class="col-ident" rowspan="2">IDENTITAS</th>
+            <th class="col-sat" rowspan="2">SATUAN</th>
+            <th colspan="3">WAKTU PENGECEKAN</th>
+          </tr>
+          <tr>
+            <th class="col-slot">08:00</th>
+            <th class="col-slot">14:00</th>
+            <th class="col-slot">17:00</th>
+          </tr>
+        </thead>
+        <tbody id="chillerBody"></tbody>
+      </table>
     </div>
 
-    <div class="meta-grid">
-      <div class="meta-label">Hari / Tanggal</div>
-      <div class="meta-val">
-        <select id="hari">
-          <option>Senin</option>
-          <option>Selasa</option>
-          <option selected>Rabu</option>
-          <option>Kamis</option>
-          <option>Jum'at</option>
-          <option>Sabtu</option>
-          <option>Minggu</option>
-        </select>
-        <span>,</span>
-        <input type="date" id="tanggal" value="2026-12-09" />
+    <div class="bottom-area">
+      <div class="notes-box">
+        <div class="notes-hdr">Catatan :</div>
+        <textarea id="catatan" placeholder=""></textarea>
       </div>
 
-      <div class="meta-label">System</div>
-      <div class="meta-val">: <input type="text" id="systemName" value="CHILLER WATER COOLED" style="width:210px; font-weight:700;" /></div>
+      <div class="sign-grid">
+        <div class="sign-col">
+          <div>
+            <div class="sign-title">Dilaksanakan oleh,</div>
+            <div class="sign-sub">Teknisi</div>
+          </div>
+          <div class="sign-inputs">
+            <input type="text" id="tek1" placeholder="1. Nama Teknisi" />
+            <input type="text" id="tek2" placeholder="2. Nama Teknisi" />
+          </div>
+        </div>
 
-      <div class="meta-label">Jenis Pekerjaan</div>
-      <div class="meta-val">: <input type="text" id="jenisPekerjaan" value="Harian (Per-Waktu)" style="width:210px;" /></div>
+        <div class="sign-col">
+          <div>
+            <div class="sign-title">Dikoreksi oleh,</div>
+            <div class="sign-sub">Leader</div>
+          </div>
+          <div class="sign-inputs">
+            <input type="text" id="lead1" placeholder="1. Nama Leader" />
+            <input type="text" id="lead2" placeholder="2. Nama Leader" />
+          </div>
+        </div>
 
-      <div class="meta-label">Lokasi</div>
-      <div class="meta-val">: <input type="text" id="lokasi" value="Lantai 28 Gedung Maríe Muhammad" style="width:250px; font-weight:700;" /></div>
+        <div class="sign-col">
+          <div>
+            <div class="sign-title">Dibuat oleh,</div>
+          </div>
+          <div class="pin-sign-zone" id="box_spv" onclick="openPinModal('spv')" title="Klik untuk input PIN & tampilkan TTD SPV">
+            <span id="label_spv">Klik + PIN TTD SPV</span>
+            <img id="img_spv" alt="TTD SPV" style="display:none;" />
+          </div>
+          <div class="sign-inputs">
+            <input type="text" id="spvNama" value="Indra Riyadi" placeholder="Nama Supervisor Op" />
+            <input type="text" id="spvJab" value="Supervisor Op" readonly />
+          </div>
+        </div>
+
+        <div class="sign-col">
+          <div>
+            <div class="sign-title">Mengetahui,</div>
+          </div>
+          <div class="pin-sign-zone" id="box_chief" onclick="openPinModal('chief')" title="Klik untuk input PIN & tampilkan TTD Chief">
+            <span id="label_chief">Klik + PIN TTD Chief</span>
+            <img id="img_chief" alt="TTD Chief" style="display:none;" />
+          </div>
+          <div class="sign-inputs">
+            <input type="text" id="chiefNama" value="Rano Setiawan" placeholder="Nama Chief Engineering" />
+            <input type="text" id="chiefJab" value="Chief Engineering" readonly />
+          </div>
+        </div>
+      </div>
     </div>
+  </div>
 
-    <table class="checklist" id="chillerTable">
-      <thead>
-        <tr>
-          <th class="col-no" rowspan="2">NO</th>
-          <th class="col-item" rowspan="2">ITEM</th>
-          <th class="col-ident" rowspan="2">IDENTITAS</th>
-          <th class="col-sat" rowspan="2">SATUAN</th>
-          <th colspan="3">WAKTU PENGECEKAN</th>
-        </tr>
-        <tr>
-          <th class="col-slot">08:00</th>
-          <th class="col-slot">14:00</th>
-          <th class="col-slot">17:00</th>
-        </tr>
-      </thead>
-      <tbody id="chillerBody"></tbody>
-    </table>
-
-    <div class="notes-box">
-      <div class="notes-hdr">Catatan :</div>
-      <textarea id="catatan" placeholder=""></textarea>
-    </div>
-
-    <div class="sign-grid">
-      <div class="sign-col">
-        <div>
-          <div class="sign-title">Dilaksanakan oleh,</div>
-          <div class="sign-sub">Teknisi</div>
-        </div>
-        <div class="sign-inputs">
-          <input type="text" id="tek1" placeholder="1. Nama Teknisi" />
-          <input type="text" id="tek2" placeholder="2. Nama Teknisi" />
-        </div>
-      </div>
-
-      <div class="sign-col">
-        <div>
-          <div class="sign-title">Dikoreksi oleh,</div>
-          <div class="sign-sub">Leader</div>
-        </div>
-        <div class="sign-inputs">
-          <input type="text" id="lead1" placeholder="1. Nama Leader" />
-          <input type="text" id="lead2" placeholder="2. Nama Leader" />
-        </div>
-      </div>
-
-      <div class="sign-col">
-        <div>
-          <div class="sign-title">Dibuat oleh,</div>
-        </div>
-        <div class="sign-inputs">
-          <input type="text" id="spvNama" value="Indra Riyadi" placeholder="Nama Supervisor Op" />
-          <input type="text" id="spvJab" value="Supervisor Op" readonly />
-        </div>
-      </div>
-
-      <div class="sign-col">
-        <div>
-          <div class="sign-title">Mengetahui,</div>
-        </div>
-        <div class="sign-inputs">
-          <input type="text" id="chiefNama" value="Rano Setiawan" placeholder="Nama Chief Engineering" />
-          <input type="text" id="chiefJab" value="Chief Engineering" readonly />
-        </div>
+  <!-- Modal PIN Tanda Tangan -->
+  <div class="modal-backdrop" id="pinModal">
+    <div class="modal-card">
+      <h3 id="pinModalTitle">Verifikasi PIN Tanda Tangan</h3>
+      <p id="pinModalDesc">Masukkan PIN untuk menampilkan tanda tangan.</p>
+      <input type="password" id="pinInput" maxlength="10" placeholder="••••" onkeydown="if(event.key==='Enter') verifyPin()" />
+      <div class="modal-err" id="pinError"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-outline" onclick="closePinModal()">Batal</button>
+        <button type="button" class="btn-primary" onclick="verifyPin()">Konfirmasi</button>
       </div>
     </div>
   </div>
@@ -455,6 +618,20 @@
   <script>
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz0IU3tzkv_SKHYjbdb5H26UTOX4pRlGpsICsUVoKHPTDGUYAJO2_3ffTYVPgsYCI5Stw/exec";
     const TIME_SLOTS = ["08:00", "14:00", "17:00"];
+
+    // Konfigurasi PIN & Gambar Tanda Tangan (ganti src dengan gambar TTD yang akan dikirim)
+    const SIGN_CONFIG = {
+      spv: {
+        roleLabel: "Supervisor Op",
+        pin: "1234",
+        imgSrc: ""
+      },
+      chief: {
+        roleLabel: "Chief Engineering",
+        pin: "5678",
+        imgSrc: ""
+      }
+    };
 
     const WATER_COOLED_PARAMS = [
       { no: "1", item: "RLA", sat: "%" },
@@ -472,12 +649,30 @@
       { no: "13", item: "Set Point", sat: "°C" }
     ];
 
-    const SECTIONS = [
-      { code: "A", label: "CHILLER No :", noUnit: "1" },
-      { code: "B", label: "CHILLER No :", noUnit: "2" },
-      { code: "C", label: "CHILLER No :", noUnit: "3" },
-      { code: "D", label: "CHILLER No :", noUnit: "4" }
+    // Hanya 2 blok unit per hari (A dan B)
+    const BLOCKS = [
+      { code: "A", defaultUnit: "1" },
+      { code: "B", defaultUnit: "2" }
     ];
+
+    let activePinRole = null;
+    const unlockedRoles = { spv: false, chief: false };
+
+    function selectUnit(blockIndex, btnEl) {
+      const unitNum = btnEl.dataset.unit;
+      document.querySelectorAll(`.unit-chip-btn[data-slot="${blockIndex}"]`).forEach((b) => {
+        b.classList.toggle("active", b === btnEl);
+      });
+      const code = BLOCKS[blockIndex].code;
+      const inp = document.getElementById(`unit_${code}`);
+      if (inp) inp.value = unitNum;
+    }
+
+    function syncUnitChipsFromInput(blockIndex, unitNum) {
+      document.querySelectorAll(`.unit-chip-btn[data-slot="${blockIndex}"]`).forEach((b) => {
+        b.classList.toggle("active", b.dataset.unit === String(unitNum).trim());
+      });
+    }
 
     function setUnitSlotMode(secCode, slot, mode) {
       const btnOn = document.getElementById(`btn_on_${secCode}_${slot}`);
@@ -517,7 +712,7 @@
       const tbody = document.getElementById("chillerBody");
       tbody.innerHTML = "";
 
-      SECTIONS.forEach((sec) => {
+      BLOCKS.forEach((blk, idx) => {
         const secTr = document.createElement("tr");
         secTr.className = "sec-row";
 
@@ -525,9 +720,9 @@
         secLabelTd.colSpan = 4;
         secLabelTd.innerHTML = `
           <div class="sec-flex">
-            <span>${sec.code}.</span>
-            <span>${sec.label}</span>
-            <input type="text" id="unit_${sec.code}" value="${sec.noUnit}" />
+            <span>${blk.code}.</span>
+            <span>CHILLER No :</span>
+            <input type="text" id="unit_${blk.code}" class="unit-no-input" value="${blk.defaultUnit}" oninput="syncUnitChipsFromInput(${idx}, this.value)" />
           </div>
         `;
         secTr.appendChild(secLabelTd);
@@ -536,8 +731,8 @@
           const slotHdrTd = document.createElement("td");
           slotHdrTd.innerHTML = `
             <div class="sec-slot-controls">
-              <button type="button" id="btn_on_${sec.code}_${slot}" class="btn-toggle on" onclick="setUnitSlotMode('${sec.code}', '${slot}', 'ON')">ON</button>
-              <button type="button" id="btn_off_${sec.code}_${slot}" class="btn-toggle off" onclick="setUnitSlotMode('${sec.code}', '${slot}', 'OFF')">OFF</button>
+              <button type="button" id="btn_on_${blk.code}_${slot}" class="btn-toggle on" onclick="setUnitSlotMode('${blk.code}', '${slot}', 'ON')">ON</button>
+              <button type="button" id="btn_off_${blk.code}_${slot}" class="btn-toggle off" onclick="setUnitSlotMode('${blk.code}', '${slot}', 'OFF')">OFF</button>
             </div>
           `;
           secTr.appendChild(slotHdrTd);
@@ -553,10 +748,52 @@
             <td class="col-ident"></td>
             <td class="col-sat">${p.sat}</td>
           `;
-          TIME_SLOTS.forEach((slot) => tr.appendChild(makeSlotCell(sec.code, p.item, slot)));
+          TIME_SLOTS.forEach((slot) => tr.appendChild(makeSlotCell(blk.code, p.item, slot)));
           tbody.appendChild(tr);
         });
       });
+    }
+
+    function openPinModal(role) {
+      activePinRole = role;
+      const cfg = SIGN_CONFIG[role];
+      document.getElementById("pinModalTitle").textContent = `PIN Tanda Tangan - ${cfg.roleLabel}`;
+      document.getElementById("pinModalDesc").textContent = `Masukkan PIN ${cfg.roleLabel} untuk menampilkan tanda tangan.`;
+      document.getElementById("pinInput").value = "";
+      document.getElementById("pinError").textContent = "";
+      document.getElementById("pinModal").classList.add("open");
+      setTimeout(() => document.getElementById("pinInput").focus(), 50);
+    }
+
+    function closePinModal() {
+      activePinRole = null;
+      document.getElementById("pinModal").classList.remove("open");
+    }
+
+    function verifyPin() {
+      if (!activePinRole) return;
+      const entered = document.getElementById("pinInput").value.trim();
+      const cfg = SIGN_CONFIG[activePinRole];
+
+      if (entered === cfg.pin) {
+        unlockedRoles[activePinRole] = true;
+        const box = document.getElementById(`box_${activePinRole}`);
+        const lbl = document.getElementById(`label_${activePinRole}`);
+        const img = document.getElementById(`img_${activePinRole}`);
+
+        box.classList.add("verified");
+        if (cfg.imgSrc) {
+          img.src = cfg.imgSrc;
+          img.style.display = "block";
+          lbl.style.display = "none";
+        } else {
+          lbl.style.display = "block";
+          lbl.textContent = `TERVERIFIKASI (${cfg.roleLabel})`;
+        }
+        closePinModal();
+      } else {
+        document.getElementById("pinError").textContent = "PIN tidak sesuai. Silakan coba lagi.";
+      }
     }
 
     function collectPayload(status) {
@@ -571,8 +808,8 @@
       return {
         action: "save",
         status,
-        key: "chiller-water-cooled-lt28",
-        nama: "Chiller Water Cooled Lantai 28 Gedung Maríe Muhammad",
+        key: "chiller-water-cooled-2unit",
+        nama: "Chiller Water Cooled (2 Unit) - Gedung Maríe Muhammad",
         header: {
           hari: document.getElementById("hari").value,
           tanggal: document.getElementById("tanggal").value,
@@ -580,9 +817,7 @@
           jenisPekerjaan: document.getElementById("jenisPekerjaan").value.trim(),
           lokasi: document.getElementById("lokasi").value.trim(),
           unitA: document.getElementById("unit_A")?.value.trim() || "",
-          unitB: document.getElementById("unit_B")?.value.trim() || "",
-          unitC: document.getElementById("unit_C")?.value.trim() || "",
-          unitD: document.getElementById("unit_D")?.value.trim() || ""
+          unitB: document.getElementById("unit_B")?.value.trim() || ""
         },
         timeSlots: TIME_SLOTS,
         readings,
@@ -591,7 +826,9 @@
           teknisi: [document.getElementById("tek1").value.trim(), document.getElementById("tek2").value.trim()],
           leader: [document.getElementById("lead1").value.trim(), document.getElementById("lead2").value.trim()],
           spv: document.getElementById("spvNama").value.trim(),
-          chief: document.getElementById("chiefNama").value.trim()
+          spvVerified: unlockedRoles.spv,
+          chief: document.getElementById("chiefNama").value.trim(),
+          chiefVerified: unlockedRoles.chief
         }
       };
     }
