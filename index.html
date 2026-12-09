@@ -164,6 +164,78 @@
       gap: 6px;
     }
 
+    /* Panel Riwayat Checklist */
+    .history-panel {
+      width: 210mm;
+      max-width: 100%;
+      margin: 0 auto 10px;
+      background: #ffffff;
+      border: 1.2px solid var(--navy);
+      border-radius: 6px;
+      padding: 10px 12px;
+      display: none;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+    .history-panel.open { display: block; }
+    .history-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #cbd5e1;
+    }
+    .history-hdr h3 {
+      margin: 0;
+      font-size: 12px;
+      color: var(--navy);
+    }
+    .history-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .history-filters input,
+    .history-filters select {
+      border: 1px solid #94a3b8;
+      border-radius: 4px;
+      padding: 4px 7px;
+      font-size: 11px;
+      background: #fff;
+    }
+    .history-list {
+      max-height: 210px;
+      overflow-y: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+    }
+    .history-item {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 9px;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 11px;
+    }
+    .history-item:last-child { border-bottom: none; }
+    .history-meta strong { color: var(--navy); }
+    .history-badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      background: #e2e8f0;
+      color: #111;
+      margin-left: 4px;
+    }
+    .history-badge.Submitted { background: #dcfce7; color: #166534; }
+    .history-badge.Draft { background: #fef9c3; color: #854d0e; }
+
     /* Margin A4: Atas 2cm, Kanan 1.5cm, Bawah 1cm, Kiri 1.5cm */
     .sheet {
       width: 210mm;
@@ -308,10 +380,6 @@
     .group-sep-row th,
     .group-sep-row td {
       border-top: 2px solid #0b2d5b !important;
-    }
-    .low-hdr-tall {
-      padding-top: 5px !important;
-      padding-bottom: 5px !important;
     }
     .onoff-row td {
       background: #f8fafc;
@@ -546,7 +614,7 @@
         print-color-adjust: exact;
       }
       .app-shell { display: block !important; }
-      .left-sidebar, .top-action-bar, .onoff-row, .modal-backdrop { display: none !important; }
+      .left-sidebar, .top-action-bar, .history-panel, .onoff-row, .modal-backdrop { display: none !important; }
       .workspace {
         padding: 0 !important;
         margin: 0 !important;
@@ -669,6 +737,13 @@
         </div>
       </div>
 
+      <div class="sidebar-card">
+        <h3>Arsip / Riwayat</h3>
+        <button type="button" class="btn-outline" style="width:100%;" onclick="toggleHistoryPanel()">
+          Riwayat Checklist
+        </button>
+      </div>
+
       <div id="statusMsg"></div>
     </aside>
 
@@ -683,6 +758,36 @@
           <button type="button" class="btn-outline" onclick="clearValues()">Kosongkan Isian</button>
         </div>
       </div>
+
+      <!-- PANEL RIWAYAT CHECKLIST -->
+      <section class="history-panel" id="historyPanel">
+        <div class="history-hdr">
+          <h3>Riwayat Checklist Tersimpan</h3>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn-outline" onclick="fetchRemoteHistory()">Muat dari Server</button>
+            <button type="button" class="btn-outline" onclick="toggleHistoryPanel()">Tutup</button>
+          </div>
+        </div>
+        <div class="history-filters">
+          <input type="date" id="histFilterTgl" onchange="renderHistoryList()" />
+          <select id="histFilterGedung" onchange="renderHistoryList()">
+            <option value="">Semua Gedung</option>
+            <option value="Gedung Maríe Muhammad">Gedung Maríe Muhammad</option>
+            <option value="Gedung Cakti">Gedung Cakti</option>
+            <option value="Gedung Buddhi">Gedung Buddhi</option>
+            <option value="Gedung Bhakti">Gedung Bhakti</option>
+          </select>
+          <select id="histFilterOps" onchange="renderHistoryList()">
+            <option value="">Semua Jenis</option>
+            <option value="Chiller">Chiller</option>
+            <option value="Pompa Chiller">Pompa Chiller</option>
+            <option value="Kelistrikan">Kelistrikan</option>
+            <option value="Sum Pit">Sum Pit</option>
+          </select>
+          <button type="button" class="btn-outline" onclick="resetHistoryFilters()">Reset</button>
+        </div>
+        <div class="history-list" id="historyList"></div>
+      </section>
 
       <div class="sheet">
         <div>
@@ -848,6 +953,7 @@
 
   <script>
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz0IU3tzkv_SKHYjbdb5H26UTOX4pRlGpsICsUVoKHPTDGUYAJO2_3ffTYVPgsYCI5Stw/exec";
+    const HISTORY_STORAGE_KEY = "ceklis_history_kpdjp_v1";
     const TIME_SLOTS = ["08:00", "14:00", "17:00"];
     const HARI_INDO = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jum'at", "Sabtu"];
 
@@ -923,6 +1029,7 @@
     const unitModes = { "1": {}, "2": {}, "3": {}, "4": {} };
     let activePinRole = null;
     const unlockedRoles = { spv: false, chief: false };
+    let remoteHistoryCache = [];
 
     function renderFallbackDjpLogo(container) {
       if (!container || container.dataset.fallbackDone === "1") return;
@@ -1106,22 +1213,22 @@
         bannerTr.className = "group-sep-row";
 
         const noHdr = document.createElement("th");
-        noHdr.className = "col-no low-hdr-tall";
-        noHdr.rowSpan = 2;
+        noHdr.className = "col-no";
+        noHdr.rowSpan = 3;
         noHdr.textContent = "NO";
 
         const itemHdr = document.createElement("th");
-        itemHdr.className = "col-item divider-right low-hdr-tall";
-        itemHdr.rowSpan = 2;
+        itemHdr.className = "col-item divider-right";
+        itemHdr.rowSpan = 3;
         itemHdr.textContent = "ITEM";
 
         const leftBanner = document.createElement("th");
-        leftBanner.className = "unit-banner-cell divider-right low-hdr-tall";
+        leftBanner.className = "unit-banner-cell divider-right";
         leftBanner.colSpan = 3;
         leftBanner.textContent = `${leftLetter}. CHILLER No. ${unitLeft}`;
 
         const rightBanner = document.createElement("th");
-        rightBanner.className = "unit-banner-cell low-hdr-tall";
+        rightBanner.className = "unit-banner-cell";
         rightBanner.colSpan = 3;
         rightBanner.textContent = `${rightLetter}. CHILLER No. ${unitRight}`;
 
@@ -1132,36 +1239,14 @@
         [unitLeft, unitRight].forEach((uNo, sideIdx) => {
           TIME_SLOTS.forEach((slot, sIdx) => {
             const th = document.createElement("th");
-            th.className = "col-slot low-hdr-tall" + (sideIdx === 0 && sIdx === TIME_SLOTS.length - 1 ? " divider-right" : "");
+            th.className = "col-slot" + (sideIdx === 0 && sIdx === TIME_SLOTS.length - 1 ? " divider-right" : "");
             th.textContent = slot;
             subHdrTr.appendChild(th);
           });
         });
         tbody.appendChild(subHdrTr);
 
-        const onOffSepTr = document.createElement("tr");
-        onOffSepTr.className = "onoff-row";
-        const noBlank = document.createElement("td");
-        noBlank.className = "col-no";
-        const itemBlank = document.createElement("td");
-        itemBlank.className = "col-item divider-right";
-        onOffSepTr.append(noBlank, itemBlank);
-        [unitLeft, unitRight].forEach((uNo, sideIdx) => {
-          TIME_SLOTS.forEach((slot, sIdx) => {
-            const td = document.createElement("td");
-            if (sideIdx === 0 && sIdx === TIME_SLOTS.length - 1) {
-              td.className = "divider-right";
-            }
-            td.innerHTML = `
-              <div class="sec-slot-controls">
-                <button type="button" id="btn_on_u${uNo}_${slot}" class="btn-toggle on" onclick="setUnitSlotMode('${uNo}', '${slot}', 'ON')">ON</button>
-                <button type="button" id="btn_off_u${uNo}_${slot}" class="btn-toggle off" onclick="setUnitSlotMode('${uNo}', '${slot}', 'OFF')">OFF</button>
-              </div>
-            `;
-            onOffSepTr.appendChild(td);
-          });
-        });
-        tbody.appendChild(onOffSepTr);
+        tbody.appendChild(buildOnOffRow(unitLeft, unitRight));
       }
 
       params.forEach((p) => {
@@ -1249,6 +1334,8 @@
       });
 
       return {
+        id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        savedAt: new Date().toISOString(),
         action: "save",
         status,
         key: "ceklis-utility-preventive-kpdjp",
@@ -1261,6 +1348,7 @@
           sistem,
           lokasiLantai: document.getElementById("lokasi").value.trim()
         },
+        unitModes,
         timeSlots: TIME_SLOTS,
         readings,
         ket: document.getElementById("catatan").value.trim(),
@@ -1273,6 +1361,141 @@
           chiefVerified: unlockedRoles.chief
         }
       };
+    }
+
+    function getLocalHistory() {
+      try {
+        const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveLocalHistory(record) {
+      const list = getLocalHistory();
+      list.unshift(record);
+      localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(list.slice(0, 100)));
+    }
+
+    function toggleHistoryPanel() {
+      const panel = document.getElementById("historyPanel");
+      panel.classList.toggle("open");
+      if (panel.classList.contains("open")) {
+        renderHistoryList();
+      }
+    }
+
+    function resetHistoryFilters() {
+      document.getElementById("histFilterTgl").value = "";
+      document.getElementById("histFilterGedung").value = "";
+      document.getElementById("histFilterOps").value = "";
+      renderHistoryList();
+    }
+
+    async function fetchRemoteHistory() {
+      setStatusText("Mengambil riwayat dari server...");
+      try {
+        const url = `${APPS_SCRIPT_URL}?action=list&key=ceklis-utility-preventive-kpdjp`;
+        const res = await fetch(url);
+        const data = await res.json();
+        const rows = Array.isArray(data) ? data : (Array.isArray(data?.data) ? data.data : []);
+        remoteHistoryCache = rows.filter((r) => r && (r.header || r.tanggal));
+        renderHistoryList();
+        setStatusText(`Riwayat server dimuat (${remoteHistoryCache.length} data).`);
+      } catch (err) {
+        renderHistoryList();
+        setStatusText("Menampilkan riwayat tersimpan di perangkat ini.");
+      }
+    }
+
+    function renderHistoryList() {
+      const container = document.getElementById("historyList");
+      if (!container) return;
+
+      const fTgl = document.getElementById("histFilterTgl").value;
+      const fGedung = document.getElementById("histFilterGedung").value;
+      const fOps = document.getElementById("histFilterOps").value;
+
+      const combined = [...getLocalHistory(), ...remoteHistoryCache];
+      const filtered = combined.filter((rec) => {
+        const h = rec.header || {};
+        const tgl = h.tanggal || rec.tanggal || "";
+        const gedung = h.gedung || rec.gedung || "";
+        const ops = h.checklistAktif || rec.checklistAktif || "";
+        if (fTgl && tgl !== fTgl) return false;
+        if (fGedung && gedung !== fGedung) return false;
+        if (fOps && ops !== fOps) return false;
+        return true;
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="history-item">Belum ada riwayat checklist yang cocok dengan filter.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((rec, idx) => {
+        const h = rec.header || {};
+        const tgl = h.tanggal || rec.tanggal || "-";
+        const hari = h.hari || "";
+        const gedung = h.gedung || rec.gedung || "-";
+        const ops = h.checklistAktif || rec.checklistAktif || "Chiller";
+        const lokasi = h.lokasiLantai || "";
+        const st = rec.status || "Submitted";
+        return `
+          <div class="history-item">
+            <div class="history-meta">
+              <strong>${ops}</strong> • ${gedung} ${lokasi ? `(${lokasi})` : ""}
+              <span class="history-badge ${st}">${st}</span><br/>
+              <span>${hari ? hari + ", " : ""}${tgl}</span>
+            </div>
+            <button type="button" class="btn-primary" onclick="loadHistoryRecord(${idx})">Muat ke Lembar</button>
+          </div>
+        `;
+      }).join("");
+
+      window.__lastFilteredHistory = filtered;
+    }
+
+    function loadHistoryRecord(index) {
+      const list = window.__lastFilteredHistory || [];
+      const rec = list[index];
+      if (!rec) return;
+
+      const h = rec.header || {};
+      const ops = h.checklistAktif || rec.checklistAktif || "Chiller";
+      selectChecklistOps(ops);
+
+      if (h.hari) document.getElementById("hari").value = h.hari;
+      if (h.tanggal) document.getElementById("tanggal").value = h.tanggal;
+      if (h.gedung) document.getElementById("gedungFilter").value = h.gedung;
+      if (h.lokasiLantai) document.getElementById("lokasi").value = h.lokasiLantai;
+      if (h.sistem) document.getElementById("sistem").value = h.sistem;
+      document.getElementById("catatan").value = rec.ket || "";
+
+      const sign = rec.sign || {};
+      if (Array.isArray(sign.teknisi)) {
+        document.getElementById("tek1").value = sign.teknisi[0] || "";
+        document.getElementById("tek2").value = sign.teknisi[1] || "";
+      }
+      if (Array.isArray(sign.leader)) {
+        document.getElementById("lead1").value = sign.leader[0] || "";
+        document.getElementById("lead2").value = sign.leader[1] || "";
+      }
+      if (sign.spv) document.getElementById("spvNama").value = sign.spv;
+      if (sign.chief) document.getElementById("chiefNama").value = sign.chief;
+
+      const readings = rec.readings || {};
+      document.querySelectorAll(".slot-input").forEach((inp) => {
+        const { unit, row, slot } = inp.dataset;
+        const val = readings[`Unit_${unit}`]?.items?.[row]?.[slot] ?? "";
+        inp.value = val;
+        const suffix = inp.parentElement.querySelector(".unit-suffix");
+        if (suffix) updateUnitSuffix(inp, suffix);
+      });
+
+      setStatusText(`Memuat riwayat ${ops} (${h.tanggal || "-"}).`);
     }
 
     function clearValues() {
@@ -1292,21 +1515,21 @@
 
     async function saveData(status) {
       const payload = collectPayload(status);
+      saveLocalHistory(payload);
       setStatusText(`Mengirim (${status})...`);
       try {
-        const res = await fetch(APPS_SCRIPT_URL, {
+        await fetch(APPS_SCRIPT_URL, {
           method: "POST",
+          mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
         });
-        const data = await res.json();
-        setStatusText(
-          data && data.ok === false
-            ? (data.message || "Gagal menyimpan.")
-            : `Tersimpan (${status}) • ${payload.header.gedung} (${payload.header.checklistAktif}).`
-        );
+        setStatusText(`Tersimpan (${status}) • ${payload.header.gedung} (${payload.header.checklistAktif}).`);
+        if (document.getElementById("historyPanel").classList.contains("open")) {
+          renderHistoryList();
+        }
       } catch (err) {
-        setStatusText(`Gagal mengirim ke endpoint: ${err.message}`);
+        setStatusText(`Tersimpan di riwayat lokal (${status}). Gagal koneksi: ${err.message}`);
       }
     }
 
