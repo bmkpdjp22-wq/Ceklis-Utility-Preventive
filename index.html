@@ -172,7 +172,9 @@
       border-radius: 5px;
       border-left: 3px solid var(--navy);
       line-height: 1.35;
+      display: none;
     }
+    #statusMsg.has-msg { display: block; }
 
     /* Area Kanan: Aksi Lembar di Atas Lembar Checklist */
     .workspace {
@@ -227,7 +229,7 @@
       grid-template-columns: 126px 1fr;
       border-bottom: 1.4px solid var(--line);
       padding-bottom: 4px;
-      margin-bottom: 5px;
+      margin-bottom: 6px;
       align-items: center;
     }
     .djp-logo-svg {
@@ -251,22 +253,48 @@
       margin-top: 2px;
     }
 
+    /* Grid Meta Rapi 2 Kolom */
     .meta-grid {
       display: grid;
-      grid-template-columns: 108px 1fr 112px 1fr;
-      gap: 2.5px 8px;
-      margin-bottom: 6px;
+      grid-template-columns: 102px 1fr 102px 1fr;
+      gap: 4px 10px;
+      margin-bottom: 7px;
       font-size: 10px;
       align-items: center;
     }
-    .meta-label { font-weight: 700; color: #111; }
-    .meta-val { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
-    .meta-val input, .meta-val select {
+    .meta-label {
+      font-weight: 700;
+      color: #111;
+      white-space: nowrap;
+    }
+    .meta-val {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
+    .meta-colon {
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .meta-val input,
+    .meta-val select {
       border: 1px solid var(--soft-line);
       border-radius: 2px;
-      padding: 1.5px 5px;
+      padding: 2px 5px;
       font-size: 10px;
       background: #fff;
+      color: #111;
+    }
+    .hari-input {
+      width: 66px;
+      font-weight: 700;
+    }
+    .tgl-input {
+      width: 104px;
+    }
+    .full-field-input {
+      width: 100%;
     }
     .active-ops-badge {
       font-weight: 700;
@@ -274,8 +302,9 @@
       background: #eef4fb;
       border: 1px solid #94a3b8;
       border-radius: 2px;
-      padding: 1.5px 7px;
+      padding: 2px 8px;
       font-size: 10px;
+      white-space: nowrap;
     }
 
     /* Tabel Bersampingan */
@@ -311,17 +340,11 @@
 
     .unit-banner-cell {
       background: var(--sec-bg) !important;
-      font-size: 9.6px;
+      font-size: 9.8px;
       font-weight: 800;
       color: var(--navy);
-      padding: 2.5px 5px !important;
+      padding: 3px 6px !important;
       text-align: left !important;
-    }
-    .unit-spec-tag {
-      display: block;
-      font-size: 8.2px;
-      font-weight: 600;
-      color: #334155;
     }
     .onoff-row td {
       background: #f8fafc;
@@ -657,7 +680,7 @@
         </div>
       </div>
 
-      <div id="statusMsg">1 Lembar A4 • Margin (2 / 1,5 / 1 / 1,5 cm)</div>
+      <div id="statusMsg"></div>
     </aside>
 
     <!-- AREA KANAN: Aksi Lembar di Atas Lembar Checklist -->
@@ -701,24 +724,19 @@
           </div>
 
           <div class="meta-grid">
+            <!-- Baris 1: Hari / Tanggal (otomatis & bisa diketik manual) | Gedung -->
             <div class="meta-label">Hari / Tanggal</div>
-            <div class="meta-val">:
-              <select id="hari">
-                <option>Senin</option>
-                <option>Selasa</option>
-                <option selected>Rabu</option>
-                <option>Kamis</option>
-                <option>Jum'at</option>
-                <option>Sabtu</option>
-                <option>Minggu</option>
-              </select>
+            <div class="meta-val">
+              <span class="meta-colon">:</span>
+              <input type="text" id="hari" class="hari-input" value="Rabu" title="Terisi otomatis dari tanggal, dapat diketik manual" />
               <span>,</span>
-              <input type="date" id="tanggal" value="2026-12-09" />
+              <input type="date" id="tanggal" class="tgl-input" value="2026-12-09" onchange="syncHariFromTanggal()" oninput="syncHariFromTanggal()" />
             </div>
 
             <div class="meta-label">Gedung</div>
-            <div class="meta-val">:
-              <select id="gedungFilter" onchange="onGedungChange()">
+            <div class="meta-val">
+              <span class="meta-colon">:</span>
+              <select id="gedungFilter" class="full-field-input" onchange="onGedungChange()">
                 <option value="Gedung Maríe Muhammad" selected>Gedung Maríe Muhammad</option>
                 <option value="Gedung Cakti">Gedung Cakti</option>
                 <option value="Gedung Buddhi">Gedung Buddhi</option>
@@ -726,14 +744,27 @@
               </select>
             </div>
 
+            <!-- Baris 2: Checklist Aktif | Sistem (di atas Lokasi / Lantai) -->
             <div class="meta-label">Checklist Aktif</div>
-            <div class="meta-val">:
+            <div class="meta-val">
+              <span class="meta-colon">:</span>
               <span class="active-ops-badge" id="activeOpsLabel">Chiller</span>
             </div>
 
-            <div class="meta-label">Lokasi / Lantai / Sistem</div>
-            <div class="meta-val">:
-              <input type="text" id="lokasi" value="Lantai 28 • McQuay Water-Cooled Chiller 220 TR (1 unit Chiller)" style="width:310px; font-weight:700;" />
+            <div class="meta-label">Sistem</div>
+            <div class="meta-val">
+              <span class="meta-colon">:</span>
+              <input type="text" id="sistem" class="full-field-input" value="McQuay Water-Cooled Chiller 220 TR (1 unit Chiller)" style="font-weight:700;" />
+            </div>
+
+            <!-- Baris 3: Kolom kiri kosong rapi | Lokasi / Lantai (di bawah Sistem) -->
+            <div class="meta-label"></div>
+            <div class="meta-val"></div>
+
+            <div class="meta-label">Lokasi / Lantai</div>
+            <div class="meta-val">
+              <span class="meta-colon">:</span>
+              <input type="text" id="lokasi" class="full-field-input" value="Lantai 28" style="font-weight:700;" />
             </div>
           </div>
 
@@ -744,14 +775,8 @@
                 <tr>
                   <th class="col-no" rowspan="3">NO</th>
                   <th class="col-item divider-right" rowspan="3">ITEM</th>
-                  <th class="unit-banner-cell divider-right" colspan="3" id="banner_u1">
-                    A. CHILLER No. 1
-                    <span class="unit-spec-tag">Identitas: McQuay Water-Cooled Chiller 220 TR (1 unit Chiller)</span>
-                  </th>
-                  <th class="unit-banner-cell" colspan="3" id="banner_u2">
-                    B. CHILLER No. 2
-                    <span class="unit-spec-tag">Identitas: McQuay Water-Cooled Chiller 220 TR (1 unit Chiller)</span>
-                  </th>
+                  <th class="unit-banner-cell divider-right" colspan="3" id="banner_u1">A. CHILLER No. 1</th>
+                  <th class="unit-banner-cell" colspan="3" id="banner_u2">B. CHILLER No. 2</th>
                 </tr>
                 <tr>
                   <th class="col-slot">08:00</th>
@@ -772,14 +797,8 @@
                 <tr>
                   <th class="col-no" rowspan="3">NO</th>
                   <th class="col-item divider-right" rowspan="3">ITEM</th>
-                  <th class="unit-banner-cell divider-right" colspan="3" id="banner_u3">
-                    C. CHILLER No. 3
-                    <span class="unit-spec-tag">Identitas: McQuay Water-Cooled Chiller 220 TR (1 unit Chiller)</span>
-                  </th>
-                  <th class="unit-banner-cell" colspan="3" id="banner_u4">
-                    D. CHILLER No. 4
-                    <span class="unit-spec-tag">Identitas: McQuay Water-Cooled Chiller 220 TR (1 unit Chiller)</span>
-                  </th>
+                  <th class="unit-banner-cell divider-right" colspan="3" id="banner_u3">C. CHILLER No. 3</th>
+                  <th class="unit-banner-cell" colspan="3" id="banner_u4">D. CHILLER No. 4</th>
                 </tr>
                 <tr>
                   <th class="col-slot">08:00</th>
@@ -875,6 +894,7 @@
   <script>
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz0IU3tzkv_SKHYjbdb5H26UTOX4pRlGpsICsUVoKHPTDGUYAJO2_3ffTYVPgsYCI5Stw/exec";
     const TIME_SLOTS = ["08:00", "14:00", "17:00"];
+    const HARI_INDO = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jum'at", "Sabtu"];
 
     const SIGN_CONFIG = {
       spv: { roleLabel: "Supervisor Op", pin: "1234", imgSrc: "" },
@@ -950,29 +970,42 @@
     let activePinRole = null;
     const unlockedRoles = { spv: false, chief: false };
 
+    function setStatusText(msg) {
+      const el = document.getElementById("statusMsg");
+      el.textContent = msg;
+      el.classList.toggle("has-msg", Boolean(msg));
+    }
+
+    function syncHariFromTanggal() {
+      const val = document.getElementById("tanggal").value;
+      if (!val) return;
+      const parts = val.split("-").map(Number);
+      if (parts.length === 3 && !parts.some(isNaN)) {
+        const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+        if (!isNaN(dt.getTime())) {
+          document.getElementById("hari").value = HARI_INDO[dt.getDay()];
+        }
+      }
+    }
+
     function selectChecklistOps(opsName) {
       currentOps = opsName;
       document.querySelectorAll(".ops-menu-btn").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.ops === opsName);
       });
       document.getElementById("activeOpsLabel").textContent = opsName;
-      syncGedungAndLocation();
+      if (opsName === "Chiller") {
+        document.getElementById("sistem").value = "McQuay Water-Cooled Chiller 220 TR (1 unit Chiller)";
+      } else {
+        document.getElementById("sistem").value = opsName;
+      }
       initAllTables();
     }
 
-    function syncGedungAndLocation() {
+    function onGedungChange() {
       const gedung = document.getElementById("gedungFilter").value;
       document.getElementById("sidebarGedungSub").textContent = gedung;
       document.getElementById("bannerGedungSub").textContent = gedung.toUpperCase();
-
-      const defaultLoc = currentOps === "Chiller"
-        ? `Lantai 28 • McQuay Water-Cooled Chiller 220 TR (1 unit Chiller) • ${gedung}`
-        : `${currentOps} • ${gedung}`;
-      document.getElementById("lokasi").value = defaultLoc;
-    }
-
-    function onGedungChange() {
-      syncGedungAndLocation();
     }
 
     function updateUnitSuffix(inp, suffixEl) {
@@ -1183,6 +1216,7 @@
 
     function collectPayload(status) {
       const gedung = document.getElementById("gedungFilter").value;
+      const sistem = document.getElementById("sistem").value.trim();
       const readings = {};
 
       document.querySelectorAll(".slot-input").forEach((inp) => {
@@ -1190,7 +1224,7 @@
         const uKey = `Unit_${unit}`;
         if (!readings[uKey]) {
           readings[uKey] = {
-            identitas: "McQuay Water-Cooled Chiller 220 TR (1 unit Chiller)",
+            sistem,
             selected: !!unitSelection[unit],
             items: {}
           };
@@ -1205,11 +1239,12 @@
         key: "ceklis-utility-preventive-kpdjp",
         nama: `${currentOps} - ${gedung}`,
         header: {
-          hari: document.getElementById("hari").value,
+          hari: document.getElementById("hari").value.trim(),
           tanggal: document.getElementById("tanggal").value,
           gedung,
-          checklistOperasional: currentOps,
-          lokasi: document.getElementById("lokasi").value.trim()
+          checklistAktif: currentOps,
+          sistem,
+          lokasiLantai: document.getElementById("lokasi").value.trim()
         },
         timeSlots: TIME_SLOTS,
         readings,
@@ -1239,12 +1274,12 @@
       });
       setAllUnitsChecked(true);
       document.getElementById("catatan").value = "";
-      document.getElementById("statusMsg").textContent = "Semua isian dikosongkan.";
+      setStatusText("Semua isian dikosongkan.");
     }
 
     async function saveData(status) {
       const payload = collectPayload(status);
-      document.getElementById("statusMsg").textContent = `Mengirim (${status})...`;
+      setStatusText(`Mengirim (${status})...`);
       try {
         const res = await fetch(APPS_SCRIPT_URL, {
           method: "POST",
@@ -1252,17 +1287,19 @@
           body: JSON.stringify(payload)
         });
         const data = await res.json();
-        document.getElementById("statusMsg").textContent =
+        setStatusText(
           data && data.ok === false
             ? (data.message || "Gagal menyimpan.")
-            : `Tersimpan (${status}) • ${payload.header.gedung} (${payload.header.checklistOperasional}).`;
+            : `Tersimpan (${status}) • ${payload.header.gedung} (${payload.header.checklistAktif}).`
+        );
       } catch (err) {
-        document.getElementById("statusMsg").textContent = `Gagal mengirim ke endpoint: ${err.message}`;
+        setStatusText(`Gagal mengirim ke endpoint: ${err.message}`);
       }
     }
 
     window.addEventListener("DOMContentLoaded", () => {
-      syncGedungAndLocation();
+      syncHariFromTanggal();
+      onGedungChange();
       initAllTables();
     });
   </script>
