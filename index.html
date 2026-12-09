@@ -106,52 +106,6 @@
       color: #ffffff;
     }
 
-    .unit-check-list {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-    .unit-check-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      padding: 7px 8px;
-      background: #fff;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 5px;
-      cursor: pointer;
-      user-select: none;
-    }
-    .unit-check-item.checked {
-      border-color: var(--navy);
-      background: #eef4fb;
-    }
-    .unit-check-item input[type="checkbox"] {
-      margin-top: 2px;
-      accent-color: var(--navy);
-      width: 15px;
-      height: 15px;
-      cursor: pointer;
-    }
-    .unit-check-title {
-      font-weight: 700;
-      font-size: 11.5px;
-      color: #111;
-      display: block;
-    }
-    .unit-check-sub {
-      font-size: 10px;
-      color: #475569;
-      display: block;
-      margin-top: 1px;
-    }
-    .sidebar-quick-btns {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-top: 8px;
-    }
-
     button {
       border: none;
       border-radius: 5px;
@@ -429,10 +383,6 @@
     .unit-suffix.visible {
       display: inline;
     }
-    .unit-unchecked-overlay {
-      background: #f1f5f9 !important;
-      color: #64748b;
-    }
 
     .bottom-area {
       margin-top: 6px;
@@ -609,7 +559,7 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- BILAH KIRI: Daftar Checklist Langsung + Unit yang Diceklis -->
+    <!-- BILAH KIRI: Daftar Checklist Langsung -->
     <aside class="left-sidebar">
       <div class="sidebar-brand">
         <h2>CEKLIS UTILITY PREVENTIVE</h2>
@@ -635,48 +585,6 @@
             <span>Sum Pit</span>
             <span>›</span>
           </button>
-        </div>
-      </div>
-
-      <div class="sidebar-card">
-        <h3>Unit yang Diceklis</h3>
-        <div class="unit-check-list" id="unitCheckList">
-          <label class="unit-check-item checked" id="lbl_chk_1">
-            <input type="checkbox" value="1" checked onchange="toggleUnitCheck('1', this.checked)" />
-            <span>
-              <span class="unit-check-title">A. Chiller No. 1</span>
-              <span class="unit-check-sub">McQuay Water-Cooled Chiller 220 TR</span>
-            </span>
-          </label>
-
-          <label class="unit-check-item checked" id="lbl_chk_2">
-            <input type="checkbox" value="2" checked onchange="toggleUnitCheck('2', this.checked)" />
-            <span>
-              <span class="unit-check-title">B. Chiller No. 2</span>
-              <span class="unit-check-sub">McQuay Water-Cooled Chiller 220 TR</span>
-            </span>
-          </label>
-
-          <label class="unit-check-item checked" id="lbl_chk_3">
-            <input type="checkbox" value="3" checked onchange="toggleUnitCheck('3', this.checked)" />
-            <span>
-              <span class="unit-check-title">C. Chiller No. 3</span>
-              <span class="unit-check-sub">McQuay Water-Cooled Chiller 220 TR</span>
-            </span>
-          </label>
-
-          <label class="unit-check-item checked" id="lbl_chk_4">
-            <input type="checkbox" value="4" checked onchange="toggleUnitCheck('4', this.checked)" />
-            <span>
-              <span class="unit-check-title">D. Chiller No. 4</span>
-              <span class="unit-check-sub">McQuay Water-Cooled Chiller 220 TR</span>
-            </span>
-          </label>
-        </div>
-
-        <div class="sidebar-quick-btns">
-          <button type="button" class="btn-outline" onclick="setAllUnitsChecked(true)">Pilih Semua</button>
-          <button type="button" class="btn-outline" onclick="setAllUnitsChecked(false)">Lepas Semua</button>
         </div>
       </div>
 
@@ -724,7 +632,6 @@
           </div>
 
           <div class="meta-grid">
-            <!-- Baris 1: Hari / Tanggal (otomatis & bisa diketik manual) | Gedung -->
             <div class="meta-label">Hari / Tanggal</div>
             <div class="meta-val">
               <span class="meta-colon">:</span>
@@ -744,7 +651,6 @@
               </select>
             </div>
 
-            <!-- Baris 2: Checklist Aktif | Sistem (di atas Lokasi / Lantai) -->
             <div class="meta-label">Checklist Aktif</div>
             <div class="meta-val">
               <span class="meta-colon">:</span>
@@ -754,10 +660,9 @@
             <div class="meta-label">Sistem</div>
             <div class="meta-val">
               <span class="meta-colon">:</span>
-              <input type="text" id="sistem" class="full-field-input" value="McQuay Water-Cooled Chiller 220 TR" style="font-weight:700;" />
+              <input type="text" id="sistem" class="full-field-input" value="McQuay Water-Cooled Chiller 220 TR (1 unit Chiller)" style="font-weight:700;" />
             </div>
 
-            <!-- Baris 3: Kolom kiri kosong rapi | Lokasi / Lantai (di bawah Sistem) -->
             <div class="meta-label"></div>
             <div class="meta-val"></div>
 
@@ -965,7 +870,6 @@
     };
 
     let currentOps = "Chiller";
-    const unitSelection = { "1": true, "2": true, "3": true, "4": true };
     const unitModes = { "1": {}, "2": {}, "3": {}, "4": {} };
     let activePinRole = null;
     const unlockedRoles = { spv: false, chief: false };
@@ -1010,7 +914,7 @@
 
     function updateUnitSuffix(inp, suffixEl) {
       const val = inp.value.trim();
-      const isOff = inp.disabled || val.toUpperCase() === "OFF" || val === "-";
+      const isOff = inp.disabled || val.toUpperCase() === "OFF";
       if (!isOff && val !== "" && suffixEl.textContent.trim() !== "") {
         suffixEl.classList.add("visible");
       } else {
@@ -1019,7 +923,6 @@
     }
 
     function setUnitSlotMode(unitNo, slot, mode) {
-      if (!unitSelection[unitNo]) return;
       unitModes[unitNo][slot] = mode;
 
       const btnOn = document.getElementById(`btn_on_u${unitNo}_${slot}`);
@@ -1044,59 +947,6 @@
           }
           if (suffixEl) updateUnitSuffix(inp, suffixEl);
         });
-    }
-
-    function toggleUnitCheck(unitNo, isChecked) {
-      unitSelection[unitNo] = isChecked;
-      const lbl = document.getElementById(`lbl_chk_${unitNo}`);
-      if (lbl) lbl.classList.toggle("checked", isChecked);
-
-      const banner = document.getElementById(`banner_u${unitNo}`);
-      if (banner) banner.classList.toggle("unit-unchecked-overlay", !isChecked);
-
-      TIME_SLOTS.forEach((slot) => {
-        const btnOn = document.getElementById(`btn_on_u${unitNo}_${slot}`);
-        const btnOff = document.getElementById(`btn_off_u${unitNo}_${slot}`);
-        if (btnOn) btnOn.disabled = !isChecked;
-        if (btnOff) btnOff.disabled = !isChecked;
-
-        document
-          .querySelectorAll(`.slot-input[data-unit="${unitNo}"][data-slot="${slot}"]`)
-          .forEach((inp) => {
-            const box = inp.parentElement;
-            const suffixEl = box.querySelector(".unit-suffix");
-            if (!isChecked) {
-              if (inp.value.trim() !== "" && inp.value.trim() !== "-") {
-                inp.dataset.prevVal = inp.value;
-              }
-              inp.value = "-";
-              inp.disabled = true;
-              box.classList.add("is-disabled");
-            } else {
-              const mode = unitModes[unitNo][slot] || "";
-              if (mode === "OFF") {
-                inp.value = "OFF";
-                inp.disabled = true;
-                box.classList.add("is-disabled");
-              } else {
-                inp.value = inp.dataset.prevVal || "";
-                inp.disabled = false;
-                box.classList.remove("is-disabled");
-              }
-            }
-            if (suffixEl) updateUnitSuffix(inp, suffixEl);
-          });
-      });
-    }
-
-    function setAllUnitsChecked(flag) {
-      ["1", "2", "3", "4"].forEach((uNo) => {
-        const cb = document.querySelector(`#unitCheckList input[value="${uNo}"]`);
-        if (cb) {
-          cb.checked = flag;
-          toggleUnitCheck(uNo, flag);
-        }
-      });
     }
 
     function makeSlotCell(unitNo, param, slot, isDividerRight) {
@@ -1167,9 +1017,6 @@
       const params = CHECKLIST_PARAMS[currentOps] || CHECKLIST_PARAMS["Chiller"];
       buildPairTable("onOffTop", "bodyTop", "1", "2", params);
       buildPairTable("onOffBottom", "bodyBottom", "3", "4", params);
-      ["1", "2", "3", "4"].forEach((uNo) => {
-        if (!unitSelection[uNo]) toggleUnitCheck(uNo, false);
-      });
     }
 
     function openPinModal(role) {
@@ -1225,7 +1072,6 @@
         if (!readings[uKey]) {
           readings[uKey] = {
             sistem,
-            selected: !!unitSelection[unit],
             items: {}
           };
         }
@@ -1265,14 +1111,12 @@
       document.querySelectorAll(".btn-toggle").forEach((b) => b.classList.remove("active"));
       document.querySelectorAll(".slot-input").forEach((inp) => {
         inp.value = "";
-        inp.dataset.prevVal = "";
         inp.disabled = false;
         const box = inp.parentElement;
         box.classList.remove("is-disabled");
         const suffix = box.querySelector(".unit-suffix");
         if (suffix) updateUnitSuffix(inp, suffix);
       });
-      setAllUnitsChecked(true);
       document.getElementById("catatan").value = "";
       setStatusText("Semua isian dikosongkan.");
     }
