@@ -940,6 +940,12 @@
     .app-shell .val-box .unit-suffix{position:static!important;margin:0!important;padding:0!important}
     .app-shell .val-box.filled .unit-suffix{margin-left:.3em!important}
   </style>
+  <style>
+    .sig-tag{display:inline-block;margin:4px 4px 0 0;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700}
+    .sig-tag.ok{background:#dcfce7;color:#166534}
+    .sig-tag.no{background:#fee2e2;color:#b91c1c}
+    .history-item{flex-wrap:wrap;gap:6px}
+  </style>
 </head>
 <body>
   <div class="app-shell">
@@ -1642,6 +1648,33 @@
       setStatusText("Checklist dihapus dari riwayat di perangkat ini.");
     }
 
+    const sameSheet = (r) => { const h = r.header || {}; return [h.tanggal || r.tanggal, h.checklistAktif || r.checklistAktif, h.gedung || r.gedung].join("|"); };
+    function signedImage(rec, role) {
+      return rec.sign?.images?.[role] || [...getLocalHistory(), ...remoteHistoryCache]
+        .find((r) => !isDeleted(r) && sameSheet(r) === sameSheet(rec) && r.sign?.images?.[role])?.sign.images[role];
+    }
+    function signHistory(index, role) {
+      const rec = (window.__lastFilteredHistory || [])[index];
+      if (!rec) return;
+      const pin = prompt(`Masukkan PIN ${SIGN_CONFIG[role].roleLabel}:`);
+      if (pin === null) return;
+      if (pin !== SIGN_CONFIG[role].pin) { alert("PIN tidak sesuai."); return; }
+      openPad(role);
+      historyTarget = rec;
+    }
+    function saveHistorySignature(rec, role, img) {
+      const key = recordKey(rec);
+      const sign = { ...(rec.sign || {}) };
+      sign.images = { ...(sign.images || {}), [role]: img };
+      sign[role + "Verified"] = true;
+      const updated = { ...rec, id: key, sign, savedAt: new Date().toISOString() };
+      const list = [updated, ...getLocalHistory().filter((r) => recordKey(r) !== key)];
+      localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(list.slice(0, 100)));
+      fetch(APPS_SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(updated) }).catch(() => {});
+      renderHistoryList();
+      setStatusText("Tanda tangan tersimpan di riwayat.");
+    }
+
     function toggleHistoryPanel() {
       const panel = document.getElementById("historyPanel");
       panel.classList.toggle("open");
@@ -1681,7 +1714,7 @@
       const fGedung = document.getElementById("histFilterGedung").value;
       const fOps = document.getElementById("histFilterOps").value;
 
-      const combined = [...getLocalHistory(), ...remoteHistoryCache].filter((r) => !isDeleted(r));
+      const combined = [...getLocalHistory(), ...remoteHistoryCache].filter((r, i, all) => !isDeleted(r) && all.findIndex((x) => recordKey(x) === recordKey(r)) === i);
       const filtered = combined.filter((rec) => {
         const h = rec.header || {};
         const tgl = h.tanggal || rec.tanggal || "";
@@ -1711,10 +1744,13 @@
             <div class="history-meta">
               <strong>${ops}</strong> • ${gedung} ${lokasi ? `(${lokasi})` : ""}
               <span class="history-badge ${st}">${st}</span><br/>
-              <span>${hari ? hari + ", " : ""}${tgl}</span>
+              <span>${hari ? hari + ", " : ""}${tgl}</span><br/>
+              ${["spv","chief"].map((r) => signedImage(rec, r) ? `<span class="sig-tag ok">${r === "spv" ? "SPV" : "Chief"} sudah TTD</span>` : `<span class="sig-tag no">${r === "spv" ? "SPV" : "Chief"} belum TTD</span>`).join("")}
             </div>
             <button type="button" class="btn-primary" onclick="loadHistoryRecord(${idx})">Muat ke Lembar</button>
             <button type="button" class="btn-outline" style="color:#b91c1c;border-color:#b91c1c" onclick="deleteHistory(${idx})">Hapus</button>
+            <button type="button" class="btn-outline" onclick="signHistory(${idx},'spv')">${signedImage(rec, "spv") ? "Ubah" : "Tambah"} TTD SPV</button>
+            <button type="button" class="btn-outline" onclick="signHistory(${idx},'chief')">${signedImage(rec, "chief") ? "Ubah" : "Tambah"} TTD Chief</button>
           </div>
         `;
       }).join("");
@@ -1840,6 +1876,8 @@
     const $ = (id) => document.getElementById(id);
     const cv = $("padCanvas"), cx = cv.getContext("2d");
     let padRole = null, drawing = false, hasInk = false;
+    var historyTarget = null;
+    const finishSig = (img) => { if (historyTarget) saveHistorySignature(historyTarget, padRole, img); else showSig(padRole, img); closePad(); };
 
     function showSig(role, data) {
       const box = $("box_" + role), img = $("img_" + role), lbl = $("label_" + role);
@@ -1861,7 +1899,7 @@
     }
     function wipePad() { cx.clearRect(0, 0, cv.width, cv.height); hasInk = false; }
     function openPad(role) {
-      padRole = role; wipePad();
+      padRole = role; historyTarget = null; wipePad();
       $("padTitle").textContent = "Tanda tangan " + SIG_LABEL[role];
       $("padStored").style.display = SIGN_CONFIG[role] ? "" : "none";
       $("padModal").classList.add("open");
@@ -1880,8 +1918,8 @@
     cv.onpointerup = cv.onpointercancel = () => { drawing = false; };
     $("padClear").onclick = wipePad;
     $("padCancel").onclick = closePad;
-    $("padSave").onclick = () => { if (hasInk) { showSig(padRole, trimPad()); closePad(); } };
-    $("padStored").onclick = () => { showSig(padRole, SIGN_CONFIG[padRole].imgSrc); closePad(); };
+    $("padSave").onclick = () => { if (hasInk) finishSig(trimPad()); };
+    $("padStored").onclick = () => finishSig(SIGN_CONFIG[padRole].imgSrc);
 
     // Kotak TTD untuk Teknisi dan Leader
     [["tek1","tek2"],["lead1","lead2"]].forEach((pair) => {
@@ -2011,6 +2049,7 @@
           c.disabled = true;
         });
         toPlainText(copy);
+        copy.querySelectorAll("img.ttd-img[src]").forEach((i) => { i.style.cssText = "display:block;margin:0 auto;visibility:visible;opacity:1"; });
         copy.querySelectorAll(".pad-row .pin-sign-zone").forEach((z) => { if (!z.querySelector("img[src]")) z.remove(); });
         copy.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
         copy.querySelectorAll("[onclick]").forEach((el) => el.removeAttribute("onclick"));
