@@ -933,6 +933,13 @@
       html body .app-shell .val-box .slot-input{flex:none;width:var(--w,100%)!important;padding:0!important}
     }
   </style>
+  <style>
+    .app-shell .val-box{display:flex;justify-content:center;align-items:center;gap:0;position:static}
+    .app-shell .val-box .slot-input{text-align:center!important;min-width:0;padding:0!important}
+    .app-shell .val-box.filled .slot-input{flex:none;width:var(--w)!important}
+    .app-shell .val-box .unit-suffix{position:static!important;margin:0!important;padding:0!important}
+    .app-shell .val-box.filled .unit-suffix{margin-left:.3em!important}
+  </style>
 </head>
 <body>
   <div class="app-shell">
@@ -1339,6 +1346,8 @@
     }
 
     function updateUnitSuffix(inp, suffixEl) {
+      inp.parentElement.classList.toggle("filled", !!inp.value);
+      inp.style.setProperty("--w", (inp.value.length + 0.5) + "ch");
       const val = inp.value.trim();
       const isOff = inp.disabled || val.toUpperCase() === "OFF";
       if (!isOff && val !== "" && suffixEl.textContent.trim() !== "") {
@@ -1975,6 +1984,20 @@
       const current = JSON.parse(JSON.stringify(collectPayload("Draft")));
       const pages = $("reviewPages");
       pages.innerHTML = "";
+      latest.forEach((rec, key) => {
+        const sign = { ...(rec.sign || {}), images: { ...(rec.sign?.images || {}) } };
+        allRecords()
+          .filter((r) => [r.header.tanggal, r.header.checklistAktif, r.header.gedung].join("|") === key)
+          .sort((a, b) => String(b.savedAt || "").localeCompare(String(a.savedAt || "")))
+          .forEach((r) => {
+            Object.entries(r.sign?.images || {}).forEach(([role, img]) => { sign.images[role] ||= img; });
+            ["teknisi", "leader"].forEach((k) => {
+              sign[k] = [0, 1].map((i) => sign[k]?.[i] || r.sign?.[k]?.[i] || "");
+            });
+          });
+        latest.set(key, { ...rec, sign });
+      });
+
       [...latest.keys()].sort().forEach((key) => {
         clearValues();
         applyRecord(latest.get(key));
@@ -1994,7 +2017,7 @@
         const page = document.createElement("div");
         page.className = "review-page";
         const [tgl, jenis, gd] = key.split("|");
-        page.innerHTML = `<label class="review-pick"><input type="checkbox" checked> ${tgl} - ${jenis} - ${gd}${filled(latest.get(key)) ? "" : " (tanpa isian)"}</label>`;
+        page.innerHTML = `<label class="review-pick"><input type="checkbox" checked> ${tgl} - ${jenis} - ${gd}${filled(latest.get(key)) ? "" : " (tanpa isian)"}${Object.keys(latest.get(key).sign.images).length ? "" : " (belum ada TTD tersimpan)"}</label>`;
         page.querySelector("input").onchange = (e) => page.classList.toggle("skip", !e.target.checked);
         page.appendChild(copy);
         pages.appendChild(page);
