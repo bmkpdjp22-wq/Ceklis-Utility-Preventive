@@ -1716,6 +1716,8 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
+      // Tanggal hari ini menurut jam perangkat; tetap bisa diganti manual
+      document.getElementById("tanggal").value = new Date().toLocaleDateString("en-CA");
       syncHariFromTanggal();
       onGedungChange();
       initUnifiedTable();
