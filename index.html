@@ -917,6 +917,22 @@
     #reviewPages .sign-inputs .doc-text{display:block;min-height:1.2em;text-align:center}
     #reviewPages .notes-box .doc-text{display:block;min-height:36px;padding:2px 6px;text-align:left;white-space:pre-wrap;font-weight:400;font-size:9px}
   </style>
+  <style>
+    #reviewPages .val-box,#reviewPages .val-box>*{position:static}
+    #reviewPages .val-box{display:flex!important;justify-content:center!important;align-items:center;gap:0}
+    #reviewPages .val-box .slot-input{flex:none!important;width:auto!important;padding:0!important}
+    #reviewPages .val-box .unit-suffix{margin:0 0 0 .3em!important;padding:0!important}
+    #reviewPages .pad-row{display:flex;justify-content:center;gap:4px}
+    #reviewPages .pad-row .pin-sign-zone{flex:1}
+    #reviewPages .pin-sign-zone{height:54px!important;max-height:54px!important}
+    #reviewPages .pin-sign-zone img.ttd-img{height:52px!important;max-height:52px!important;width:100%!important;max-width:100%!important;object-fit:contain!important}
+    #reviewPages img.ttd-img[src^="data:"]{filter:drop-shadow(.6px 0 0 #0b1f4d) drop-shadow(0 .6px 0 #0b1f4d)}
+    @media print{
+      html body .val-box{display:flex!important;justify-content:center!important;align-items:center;gap:0}
+      html body .val-box .unit-suffix{position:static!important;margin:0 0 0 .3em!important}
+      html body .app-shell .val-box .slot-input{flex:none;width:var(--w,100%)!important;padding:0!important}
+    }
+  </style>
 </head>
 <body>
   <div class="app-shell">
@@ -1823,6 +1839,17 @@
       lbl.style.display = data ? "none" : "";
       box.classList.toggle("verified", !!data);
     }
+    function trimPad() {
+      const d = cx.getImageData(0, 0, cv.width, cv.height).data;
+      let x1 = cv.width, y1 = cv.height, x2 = 0, y2 = 0;
+      for (let y = 0; y < cv.height; y++) for (let x = 0; x < cv.width; x++) {
+        if (d[(y * cv.width + x) * 4 + 3]) { x1 = Math.min(x1, x); x2 = Math.max(x2, x); y1 = Math.min(y1, y); y2 = Math.max(y2, y); }
+      }
+      const out = document.createElement("canvas");
+      out.width = x2 - x1 + 9; out.height = y2 - y1 + 9;
+      out.getContext("2d").drawImage(cv, x1 - 4, y1 - 4, out.width, out.height, 0, 0, out.width, out.height);
+      return out.toDataURL("image/png");
+    }
     function wipePad() { cx.clearRect(0, 0, cv.width, cv.height); hasInk = false; }
     function openPad(role) {
       padRole = role; wipePad();
@@ -1837,14 +1864,14 @@
     }
     cv.onpointerdown = (e) => {
       drawing = true; cv.setPointerCapture(e.pointerId);
-      cx.lineWidth = 2.5; cx.lineCap = cx.lineJoin = "round"; cx.strokeStyle = "#0b1f4d";
+      cx.lineWidth = 4; cx.lineCap = cx.lineJoin = "round"; cx.strokeStyle = "#0b1f4d";
       cx.beginPath(); cx.moveTo(...point(e));
     };
     cv.onpointermove = (e) => { if (!drawing) return; cx.lineTo(...point(e)); cx.stroke(); hasInk = true; };
     cv.onpointerup = cv.onpointercancel = () => { drawing = false; };
     $("padClear").onclick = wipePad;
     $("padCancel").onclick = closePad;
-    $("padSave").onclick = () => { if (hasInk) { showSig(padRole, cv.toDataURL("image/png")); closePad(); } };
+    $("padSave").onclick = () => { if (hasInk) { showSig(padRole, trimPad()); closePad(); } };
     $("padStored").onclick = () => { showSig(padRole, SIGN_CONFIG[padRole].imgSrc); closePad(); };
 
     // Kotak TTD untuk Teknisi dan Leader
@@ -1961,6 +1988,7 @@
           c.disabled = true;
         });
         toPlainText(copy);
+        copy.querySelectorAll(".pad-row .pin-sign-zone").forEach((z) => { if (!z.querySelector("img[src]")) z.remove(); });
         copy.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
         copy.querySelectorAll("[onclick]").forEach((el) => el.removeAttribute("onclick"));
         const page = document.createElement("div");
@@ -2000,6 +2028,12 @@
       phone.addEventListener("change", place);
       place();
     })();
+
+    window.addEventListener("beforeprint", () => {
+      document.querySelectorAll(".app-shell .slot-input").forEach((i) => {
+        if (i.value) i.style.setProperty("--w", (i.value.length + 0.3) + "ch");
+      });
+    });
 
     function toPlainText(root) {
       root.querySelectorAll("input, textarea, select").forEach((el) => {
