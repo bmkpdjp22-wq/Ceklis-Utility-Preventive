@@ -880,6 +880,36 @@
     }
     @media print{#reviewPages .review-page{zoom:1!important}}
   </style>
+  <style>
+    @media screen{
+      #reviewPages table.checklist{border-collapse:collapse!important;border:calc(1px / var(--fit,1)) solid #000!important}
+      #reviewPages table.checklist th,#reviewPages table.checklist td{border:calc(1px / var(--fit,1)) solid #000!important}
+      #reviewPages .top-banner{border-bottom:calc(1px / var(--fit,1)) solid #000!important}
+      #reviewPages .notes-hdr,#reviewPages .notes-box{border-color:#000!important}
+      #reviewPages .notes-box{border-left:calc(1px / var(--fit,1)) solid #000!important;border-right:calc(1px / var(--fit,1)) solid #000!important;border-bottom:calc(1px / var(--fit,1)) solid #000!important}
+      #reviewPages .notes-hdr{border-bottom:calc(1px / var(--fit,1)) solid #000!important}
+      #reviewPages .sign-grid{border:calc(1px / var(--fit,1)) solid #000!important;border-top:0!important}
+      #reviewPages .sign-col{border-right:calc(1px / var(--fit,1)) solid #000!important}
+      #reviewPages .sign-col:last-child{border-right:0!important}
+    }
+    @media print{
+      html body table.checklist{border-collapse:collapse!important;border:1px solid #000!important}
+      html body table.checklist th,html body table.checklist td{border:1px solid #000!important}
+      html body .top-banner{border-bottom:1px solid #000!important}
+      html body .notes-hdr,html body .notes-box{border-color:#000!important}
+      html body .notes-box{border-left:1px solid #000!important;border-right:1px solid #000!important;border-bottom:1px solid #000!important}
+      html body .notes-hdr{border-bottom:1px solid #000!important}
+      html body .sign-grid{border:1px solid #000!important;border-top:0!important}
+      html body .sign-col{border-right:1px solid #000!important}
+      html body .sign-col:last-child{border-right:0!important}
+      html body table.checklist tr.onoff-row td{border-top:0!important;border-bottom:0!important}
+    }
+  </style>
+  <style>
+    @media screen{#reviewPages table.checklist tr.onoff-row td{border-top:0!important;border-bottom:0!important}
+      #reviewPages .meta-val select{font-size:inherit!important;font-weight:700}}
+    @media print{html body .meta-val select{font-size:inherit!important;font-weight:700}}
+  </style>
 </head>
 <body>
   <div class="app-shell">
