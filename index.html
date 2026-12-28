@@ -1516,6 +1516,33 @@
       localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(list.slice(0, 100)));
     }
 
+    const DELETED_KEY = "ceklis_deleted_kpdjp_v1";
+    const DELETE_PASSWORD = "12345";
+
+    function recordKey(r) {
+      const h = r.header || {};
+      return String(r.id || [r.savedAt, h.tanggal || r.tanggal, h.checklistAktif || r.checklistAktif, h.gedung || r.gedung].join("|"));
+    }
+    function getDeleted() {
+      try { return JSON.parse(localStorage.getItem(DELETED_KEY)) || []; } catch (_) { return []; }
+    }
+    function isDeleted(r) { return getDeleted().includes(recordKey(r)); }
+
+    function deleteHistory(index) {
+      const rec = (window.__lastFilteredHistory || [])[index];
+      if (!rec) return;
+      const pass = prompt("Masukkan password untuk menghapus checklist:");
+      if (pass === null) return;
+      if (pass !== DELETE_PASSWORD) { alert("Password salah. Checklist tidak dihapus."); return; }
+      const h = rec.header || {};
+      if (!confirm(`Hapus checklist ${h.checklistAktif || ""} tanggal ${h.tanggal || rec.tanggal || "-"}?`)) return;
+      const key = recordKey(rec);
+      localStorage.setItem(DELETED_KEY, JSON.stringify([...getDeleted(), key]));
+      localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(getLocalHistory().filter((r) => recordKey(r) !== key)));
+      renderHistoryList();
+      setStatusText("Checklist dihapus dari riwayat di perangkat ini.");
+    }
+
     function toggleHistoryPanel() {
       const panel = document.getElementById("historyPanel");
       panel.classList.toggle("open");
@@ -1555,7 +1582,7 @@
       const fGedung = document.getElementById("histFilterGedung").value;
       const fOps = document.getElementById("histFilterOps").value;
 
-      const combined = [...getLocalHistory(), ...remoteHistoryCache];
+      const combined = [...getLocalHistory(), ...remoteHistoryCache].filter((r) => !isDeleted(r));
       const filtered = combined.filter((rec) => {
         const h = rec.header || {};
         const tgl = h.tanggal || rec.tanggal || "";
@@ -1588,6 +1615,7 @@
               <span>${hari ? hari + ", " : ""}${tgl}</span>
             </div>
             <button type="button" class="btn-primary" onclick="loadHistoryRecord(${idx})">Muat ke Lembar</button>
+            <button type="button" class="btn-outline" style="color:#b91c1c;border-color:#b91c1c" onclick="deleteHistory(${idx})">Hapus</button>
           </div>
         `;
       }).join("");
@@ -1797,7 +1825,7 @@
     }
     const filled = (r) => Object.values(r.readings || {}).flatMap((u) => Object.values(u.items || {}))
       .flatMap((row) => Object.values(row)).filter(Boolean).length;
-    const allRecords = () => [...getLocalHistory(), ...remoteHistoryCache].map(normalize);
+    const allRecords = () => [...getLocalHistory(), ...remoteHistoryCache].filter((r) => !isDeleted(r)).map(normalize);
 
     async function askDate(print) {
       wantPrint = print;
