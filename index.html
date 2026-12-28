@@ -910,6 +910,13 @@
       #reviewPages .meta-val select{font-size:inherit!important;font-weight:700}}
     @media print{html body .meta-val select{font-size:inherit!important;font-weight:700}}
   </style>
+  <style>
+    html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+    #reviewPages .doc-text{display:inline-block;color:#000;white-space:nowrap;font-weight:700}
+    #reviewPages .slot-input{width:auto;flex:1;text-align:center}
+    #reviewPages .sign-inputs .doc-text{display:block;min-height:1.2em;text-align:center}
+    #reviewPages .notes-box .doc-text{display:block;min-height:36px;padding:2px 6px;text-align:left;white-space:pre-wrap;font-weight:400}
+  </style>
 </head>
 <body>
   <div class="app-shell">
@@ -1953,6 +1960,7 @@
           if (el.tagName === "TEXTAREA") c.textContent = el.value;
           c.disabled = true;
         });
+        toPlainText(copy);
         copy.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
         copy.querySelectorAll("[onclick]").forEach((el) => el.removeAttribute("onclick"));
         const page = document.createElement("div");
@@ -1977,12 +1985,44 @@
     }
   </script>
   <script>
-    // Tombol simpan dipindah ke bawah tanda tangan
     (function () {
+      const btns = ["Draft","Submitted"].map((x) => document.querySelector(`[onclick="saveData('${x}')"]`));
+      const top = btns[0].parentElement;
       const bar = document.createElement("div");
       bar.className = "submit-bar";
-      bar.append(document.querySelector("[onclick=\"saveData('Draft')\"]"), document.querySelector("[onclick=\"saveData('Submitted')\"]"));
       document.querySelector(".app-shell .sheet").after(bar);
+      const phone = window.matchMedia("(max-width: 700px)");
+      const place = () => {
+        if (document.body.classList.contains("reviewing")) return;
+        if (phone.matches) bar.append(...btns); else top.prepend(...btns);
+        bar.style.display = phone.matches ? "" : "none";
+      };
+      phone.addEventListener("change", place);
+      place();
+    })();
+
+    function toPlainText(root) {
+      root.querySelectorAll("input, textarea, select").forEach((el) => {
+        const out = document.createElement("span");
+        let val = el.tagName === "SELECT" ? (el.options[el.selectedIndex]?.text || "") : el.value;
+        if (el.type === "date" && val) val = val.split("-").reverse().join("/");
+        out.className = "doc-text " + el.className;
+        out.textContent = val;
+        el.replaceWith(out);
+      });
+    }
+
+    // Saat review, HP memakai lebar halaman yang sama dengan laptop
+    (function () {
+      const meta = document.querySelector('meta[name="viewport"]');
+      const normal = meta.content;
+      let on = false;
+      new MutationObserver(() => {
+        const now = document.body.classList.contains("reviewing");
+        if (now === on) return;
+        on = now;
+        meta.content = now && screen.width <= 700 ? "width=830" : normal;
+      }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
     })();
   </script>
   <script>
