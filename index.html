@@ -1664,6 +1664,11 @@
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
         });
+        if (status === "Submitted") {
+          clearValues();
+          ["tek1","tek2","lead1","lead2"].forEach((id) => { document.getElementById(id).value = ""; });
+          alert("Checklist terkirim. Lembar sudah dikosongkan.");
+        }
         setStatusText(`Tersimpan (${status}) • ${payload.header.gedung} (${payload.header.checklistAktif}).`);
         if (document.getElementById("historyPanel").classList.contains("open")) {
           renderHistoryList();
