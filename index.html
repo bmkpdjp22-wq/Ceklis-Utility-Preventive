@@ -824,6 +824,16 @@
       .review-page:not(.skip):not(:has(~ .review-page:not(.skip))){break-after:auto}
     }
   </style>
+  <style>
+    #dateModal{position:fixed;inset:0;z-index:998;background:rgba(15,23,42,.7);display:none;align-items:center;justify-content:center;padding:12px}
+    #dateModal.open{display:flex}
+    .date-box{background:#fff;border-radius:8px;padding:14px;width:100%;max-width:400px;max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
+    .date-box input[type=date]{width:100%;padding:8px}
+    #dmInfo button{margin:4px 4px 0 0;padding:6px 10px}
+    .date-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+    .date-btns button{padding:10px 14px}
+    @media print{#dateModal{display:none!important}}
+  </style>
 </head>
 <body>
   <div class="app-shell">
@@ -873,7 +883,8 @@
         <div class="top-action-btns">
           <button type="button" class="btn-primary" onclick="saveData('Draft')">Simpan Draft</button>
           <button type="button" class="btn-gold" onclick="saveData('Submitted')">Submit Checklist</button>
-          <button type="button" class="btn-outline" onclick="window.print()">Cetak 1 Lembar A4</button>
+          <button type="button" class="btn-outline" onclick="askDate(true)">Cetak Checklist</button>
+          <button type="button" class="btn-outline" onclick="askDate(false)">Review Checklist</button>
           <button type="button" class="btn-outline" onclick="clearValues()">Kosongkan Isian</button>
         </div>
       </div>
@@ -1740,42 +1751,87 @@
     <div id="reviewPages"></div>
   </div>
   <script>
-    (function () {
-      const bar = document.createElement("div");
-      bar.className = "top-action-bar";
-      bar.id = "dateBar";
-      bar.innerHTML = `<label>Dari <input type="date" id="rvFrom"></label>
-        <label>Sampai <input type="date" id="rvTo"></label>
-        <label><input type="checkbox" id="rvAll"> Semua jenis checklist</label>
-        <button type="button" class="btn-primary" onclick="openReview()">Review Checklist</button>`;
-      document.querySelector(".top-action-bar").after(bar);
+    document.body.insertAdjacentHTML("beforeend", `<div id="dateModal"><div class="date-box">
+      <strong id="dmTitle"></strong>
+      <label>Dari <input type="date" id="rvFrom"></label>
+      <label>Sampai <input type="date" id="rvTo"></label>
+      <label><input type="checkbox" id="rvAll" checked> Semua jenis checklist</label>
+      <label><input type="checkbox" id="rvGed"> Semua gedung</label>
+      <div id="dmInfo"></div>
+      <div class="date-btns">
+        <button type="button" class="btn-outline" onclick="closeDate()">Batal</button>
+        <button type="button" class="btn-outline" id="dmNow" onclick="closeDate(); window.print()">Cetak lembar di layar</button>
+        <button type="button" class="btn-primary" id="dmGo" onclick="openReview()"></button>
+      </div></div></div>`);
+    let wantPrint = false;
+
+    // Samakan bentuk data dari perangkat dan dari server
+    function normalize(r) {
+      let x = r;
+      ["payload","data","json","raw"].forEach((k) => {
+        if (typeof x?.[k] === "string" && x[k].trim().startsWith("{")) {
+          try { x = { ...x, ...JSON.parse(x[k]) }; } catch (_) {}
+        }
+      });
+      const h = { ...(x.header || {}) };
+      h.gedung = h.gedung || x.gedung || "";
+      h.checklistAktif = h.checklistAktif || x.checklistAktif || "Chiller";
+      let t = h.tanggal || x.tanggal || "";
+      if (String(t).includes("T")) t = new Date(t).toLocaleDateString("en-CA");
+      h.tanggal = String(t);
+      return { ...x, header: h };
+    }
+    const filled = (r) => Object.values(r.readings || {}).flatMap((u) => Object.values(u.items || {}))
+      .flatMap((row) => Object.values(row)).filter(Boolean).length;
+    const allRecords = () => [...getLocalHistory(), ...remoteHistoryCache].map(normalize);
+
+    async function askDate(print) {
+      wantPrint = print;
+      $("dmTitle").textContent = print ? "Cetak checklist tanggal berapa?" : "Review checklist tanggal berapa?";
+      $("dmGo").textContent = print ? "Cetak" : "Review";
+      $("dmNow").style.display = print ? "" : "none";
       $("rvFrom").value = $("rvTo").value = $("tanggal").value;
-    })();
+      $("dmInfo").textContent = "Memuat data...";
+      $("dateModal").classList.add("open");
+      await fetchRemoteHistory();
+      const dates = [...new Set(allRecords().filter((r) => filled(r)).map((r) => r.header.tanggal))]
+        .filter(Boolean).sort().reverse().slice(0, 10);
+      $("dmInfo").innerHTML = dates.length ? "Tanggal yang ada isiannya:<br>" : "Belum ada data berisi yang terbaca.";
+      dates.forEach((d) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = d;
+        btn.onclick = () => { $("rvFrom").value = $("rvTo").value = d; };
+        $("dmInfo").appendChild(btn);
+      });
+    }
+    function closeDate() { $("dateModal").classList.remove("open"); }
 
     async function openReview() {
       const from = $("rvFrom").value, to = $("rvTo").value || from;
       if (!from || to < from) { alert("Periksa tanggal Dari dan Sampai."); return; }
       const ops = $("rvAll").checked ? "" : currentOps;
-      const gedung = $("gedungFilter").value;
-      await fetchRemoteHistory();
+      const gedung = $("rvGed").checked ? "" : $("gedungFilter").value;
 
-      // Ambil simpanan terbaru untuk tiap tanggal + jenis checklist
+      // Utamakan simpanan yang ada isiannya, lalu yang terbaru
       const latest = new Map();
-      [...getLocalHistory(), ...remoteHistoryCache]
-        .sort((a, b) => String(b.savedAt || "").localeCompare(String(a.savedAt || "")))
+      allRecords()
+        .sort((a, b) => (filled(b) > 0) - (filled(a) > 0) || String(b.savedAt || "").localeCompare(String(a.savedAt || "")))
         .forEach((r) => {
-          const h = r.header || {};
-          if (!h.tanggal || h.tanggal < from || h.tanggal > to || h.gedung !== gedung) return;
+          const h = r.header;
+          if (!h.tanggal || h.tanggal < from || h.tanggal > to) return;
+          if (gedung && h.gedung !== gedung) return;
           if (ops && h.checklistAktif !== ops) return;
-          const key = h.tanggal + "|" + h.checklistAktif;
+          const key = [h.tanggal, h.checklistAktif, h.gedung].join("|");
           if (!latest.has(key)) latest.set(key, r);
         });
-      if (!latest.size) { alert("Belum ada checklist tersimpan pada tanggal tersebut."); return; }
+      if (!latest.size) { alert("Tidak ada checklist pada tanggal dan gedung tersebut."); return; }
 
       const current = JSON.parse(JSON.stringify(collectPayload("Draft")));
       const pages = $("reviewPages");
       pages.innerHTML = "";
       [...latest.keys()].sort().forEach((key) => {
+        clearValues();
         applyRecord(latest.get(key));
         const src = document.querySelector(".app-shell .sheet");
         const copy = src.cloneNode(true);
@@ -1790,15 +1846,18 @@
         copy.querySelectorAll("[onclick]").forEach((el) => el.removeAttribute("onclick"));
         const page = document.createElement("div");
         page.className = "review-page";
-        const [tgl, jenis] = key.split("|");
-        page.innerHTML = `<label class="review-pick"><input type="checkbox" checked> ${tgl} - ${jenis}</label>`;
+        const [tgl, jenis, gd] = key.split("|");
+        page.innerHTML = `<label class="review-pick"><input type="checkbox" checked> ${tgl} - ${jenis} - ${gd}${filled(latest.get(key)) ? "" : " (tanpa isian)"}</label>`;
         page.querySelector("input").onchange = (e) => page.classList.toggle("skip", !e.target.checked);
         page.appendChild(copy);
         pages.appendChild(page);
       });
+      clearValues();
       applyRecord(current);
+      closeDate();
       document.body.classList.add("reviewing");
       window.scrollTo(0, 0);
+      if (wantPrint) setTimeout(() => window.print(), 300);
     }
     function closeReview() { document.body.classList.remove("reviewing"); }
     function printReview() {
