@@ -834,6 +834,15 @@
     .date-btns button{padding:10px 14px}
     @media print{#dateModal{display:none!important}}
   </style>
+  <style>
+    @media print{
+      /* Baris ON/OFF tetap ada (tinggi nol) agar rowspan NO/ITEM tidak menggeser baris */
+      table.checklist tr.onoff-row{display:table-row!important;height:0!important}
+      table.checklist tr.onoff-row td{height:0!important;padding:0!important;border-top:0!important;border-bottom:0!important;line-height:0!important;font-size:0!important}
+      table.checklist tr.onoff-row td *{display:none!important}
+      body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    }
+  </style>
 </head>
 <body>
   <div class="app-shell">
@@ -1258,7 +1267,7 @@
       if (btnOff) btnOff.classList.toggle("active", mode === "OFF");
 
       document
-        .querySelectorAll(`.slot-input[data-unit="${unitNo}"][data-slot="${slot}"]`)
+        .querySelectorAll(`.app-shell .slot-input[data-unit="${unitNo}"][data-slot="${slot}"]`)
         .forEach((inp) => {
           const box = inp.parentElement;
           const suffixEl = box.querySelector(".unit-suffix");
@@ -1447,7 +1456,7 @@
       const sistem = document.getElementById("sistem").value.trim();
       const readings = {};
 
-      document.querySelectorAll(".slot-input").forEach((inp) => {
+      document.querySelectorAll(".app-shell .slot-input").forEach((inp) => {
         const { unit, row, slot } = inp.dataset;
         const uKey = `Unit_${unit}`;
         if (!readings[uKey]) {
@@ -1623,7 +1632,7 @@
       if (sign.chief) document.getElementById("chiefNama").value = sign.chief;
 
       const readings = rec.readings || {};
-      document.querySelectorAll(".slot-input").forEach((inp) => {
+      document.querySelectorAll(".app-shell .slot-input").forEach((inp) => {
         const { unit, row, slot } = inp.dataset;
         const val = readings[`Unit_${unit}`]?.items?.[row]?.[slot] ?? "";
         inp.value = val;
@@ -1639,7 +1648,7 @@
     function clearValues() {
       ["1", "2", "3", "4"].forEach((uNo) => { unitModes[uNo] = {}; });
       document.querySelectorAll(".btn-toggle").forEach((b) => b.classList.remove("active"));
-      document.querySelectorAll(".slot-input").forEach((inp) => {
+      document.querySelectorAll(".app-shell .slot-input").forEach((inp) => {
         inp.value = "";
         inp.disabled = false;
         const box = inp.parentElement;
