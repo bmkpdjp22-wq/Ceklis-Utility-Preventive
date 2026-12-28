@@ -604,7 +604,7 @@
       size: A4 portrait;
       margin: 10mm 12mm 8mm 12mm;
     }
-    @media (max-width: 960px) {
+    @media screen and (max-width: 960px) {
       .app-shell { grid-template-columns: 1fr; }
       .left-sidebar { border-right: none; border-bottom: 1.5px solid #cbd5e1; }
       .sheet { min-height: auto; padding: 12px 10px; }
@@ -780,6 +780,48 @@
         appearance: none;
         -webkit-appearance: none;
       }
+    }
+  </style>
+  <style>
+    .pad-row{display:grid;grid-template-columns:1fr 1fr;gap:3px}
+    .pad-row .pin-sign-zone{min-width:0}
+    #padModal{position:fixed;inset:0;z-index:999;background:rgba(15,23,42,.7);display:none;align-items:center;justify-content:center;padding:12px}
+    #padModal.open{display:flex}
+    #padModal .pad-box{background:#fff;border-radius:8px;padding:12px;width:100%;max-width:520px}
+    #padCanvas{width:100%;aspect-ratio:5/2;border:1.5px dashed #64748b;border-radius:6px;touch-action:none;display:block;margin:8px 0}
+    #padModal .pad-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+    #padModal button{padding:10px 14px}
+    @media print{
+      #padModal{display:none!important}
+      table.checklist{display:table!important;font-size:8.5px!important}
+      table.checklist th,table.checklist td{padding:2px!important}
+      table.checklist thead th,table.checklist tbody th{font-size:8.5px!important}
+      .val-box{height:13px!important}
+      .slot-input,.unit-suffix{font-size:8.5px!important}
+      tr,.bottom-area{break-inside:avoid}
+      .notes-box textarea{height:36px!important;resize:none;overflow:hidden}
+      .sign-grid{display:grid!important;grid-template-columns:repeat(4,1fr)!important}
+      .sign-col{min-height:92px!important}
+      .pin-sign-zone{height:46px!important;max-height:46px!important}
+      .pin-sign-zone img.ttd-img{max-height:44px!important}
+      .pin-sign-zone span{visibility:hidden}
+    }
+  </style>
+  <style>
+    #reviewArea{display:none}
+    body.reviewing .app-shell{display:none!important}
+    body.reviewing #reviewArea{display:block;padding:10px}
+    .review-tools{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #cbd5e1;padding:8px;display:flex;gap:8px;flex-wrap:wrap}
+    .review-page{max-width:860px;margin:0 auto 24px}
+    .review-pick{display:block;padding:6px;font-weight:700}
+    .review-page.skip .sheet{opacity:.3}
+    #dateBar{flex-wrap:wrap;gap:8px}
+    #dateBar input[type=date]{padding:6px}
+    @media print{
+      .review-tools,.review-pick,.review-page.skip{display:none!important}
+      body.reviewing #reviewArea{padding:0}
+      .review-page{max-width:none;margin:0;break-after:page}
+      .review-page:not(.skip):not(:has(~ .review-page:not(.skip))){break-after:auto}
     }
   </style>
 </head>
@@ -1380,21 +1422,10 @@
       const cfg = SIGN_CONFIG[activePinRole];
 
       if (entered === cfg.pin) {
-        unlockedRoles[activePinRole] = true;
-        const box = document.getElementById(`box_${activePinRole}`);
-        const lbl = document.getElementById(`label_${activePinRole}`);
-        const img = document.getElementById(`img_${activePinRole}`);
-
-        box.classList.add("verified");
-        if (img && cfg.imgSrc) {
-          img.src = cfg.imgSrc;
-          img.style.display = "block";
-          if (lbl) lbl.style.display = "none";
-        } else if (lbl) {
-          lbl.style.display = "block";
-          lbl.textContent = `TERVERIFIKASI (${cfg.roleLabel})`;
-        }
+        const role = activePinRole;
+        unlockedRoles[role] = true;
         closePinModal();
+        openPad(role);
       } else {
         document.getElementById("pinError").textContent = "PIN tidak sesuai. Silakan coba lagi.";
       }
@@ -1438,6 +1469,7 @@
         readings,
         ket: document.getElementById("catatan").value.trim(),
         sign: {
+          images: { ...sigData },
           teknisi: [document.getElementById("tek1").value.trim(), document.getElementById("tek2").value.trim()],
           leader: [document.getElementById("lead1").value.trim(), document.getElementById("lead2").value.trim()],
           spv: document.getElementById("spvNama").value.trim(),
@@ -1548,8 +1580,13 @@
       const rec = list[index];
       if (!rec) return;
 
+      applyRecord(rec);
+    }
+
+    function applyRecord(rec) {
       const h = rec.header || {};
       const ops = h.checklistAktif || rec.checklistAktif || "Chiller";
+      ["1","2","3","4"].forEach((u) => { unitModes[u] = { ...(rec.unitModes?.[u] || {}) }; });
       selectChecklistOps(ops);
 
       if (h.hari) document.getElementById("hari").value = h.hari;
@@ -1560,6 +1597,9 @@
       document.getElementById("catatan").value = rec.ket || "";
 
       const sign = rec.sign || {};
+      Object.keys(SIG_LABEL).forEach((r) => showSig(r, sign.images?.[r]));
+      unlockedRoles.spv = !!sign.spvVerified;
+      unlockedRoles.chief = !!sign.chiefVerified;
       if (Array.isArray(sign.teknisi)) {
         document.getElementById("tek1").value = sign.teknisi[0] || "";
         document.getElementById("tek2").value = sign.teknisi[1] || "";
@@ -1580,6 +1620,8 @@
         if (suffix) updateUnitSuffix(inp, suffix);
       });
 
+      Object.entries(unitModes).forEach(([u, m]) => Object.entries(m).forEach(([sl, md]) => setUnitSlotMode(u, sl, md)));
+
       setStatusText(`Memuat riwayat ${ops} (${h.tanggal || "-"}).`);
     }
 
@@ -1595,6 +1637,8 @@
         if (suffix) updateUnitSuffix(inp, suffix);
       });
       document.getElementById("catatan").value = "";
+      Object.keys(SIG_LABEL).forEach((r) => showSig(r, null));
+      unlockedRoles.spv = unlockedRoles.chief = false;
       setStatusText("Semua isian dikosongkan.");
     }
 
@@ -1623,6 +1667,144 @@
       onGedungChange();
       initUnifiedTable();
     });
+  </script>
+  <div id="padModal">
+    <div class="pad-box">
+      <strong id="padTitle"></strong>
+      <canvas id="padCanvas" width="300" height="120"></canvas>
+      <div class="pad-btns">
+        <button type="button" class="btn-outline" id="padStored">Pakai TTD tersimpan</button>
+        <button type="button" class="btn-outline" id="padClear">Ulangi</button>
+        <button type="button" class="btn-outline" id="padCancel">Batal</button>
+        <button type="button" class="btn-primary" id="padSave">Simpan TTD</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    const sigData = {};
+    const SIG_LABEL = { tek1:"Teknisi 1", tek2:"Teknisi 2", lead1:"Leader 1", lead2:"Leader 2", spv:"Supervisor Op", chief:"Chief Engineering" };
+    const $ = (id) => document.getElementById(id);
+    const cv = $("padCanvas"), cx = cv.getContext("2d");
+    let padRole = null, drawing = false, hasInk = false;
+
+    function showSig(role, data) {
+      const box = $("box_" + role), img = $("img_" + role), lbl = $("label_" + role);
+      if (data) { sigData[role] = data; img.src = data; } else { delete sigData[role]; img.removeAttribute("src"); }
+      img.style.display = data ? "block" : "none";
+      lbl.style.display = data ? "none" : "";
+      box.classList.toggle("verified", !!data);
+    }
+    function wipePad() { cx.clearRect(0, 0, cv.width, cv.height); hasInk = false; }
+    function openPad(role) {
+      padRole = role; wipePad();
+      $("padTitle").textContent = "Tanda tangan " + SIG_LABEL[role];
+      $("padStored").style.display = SIGN_CONFIG[role] ? "" : "none";
+      $("padModal").classList.add("open");
+    }
+    function closePad() { $("padModal").classList.remove("open"); }
+    function point(e) {
+      const r = cv.getBoundingClientRect();
+      return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height];
+    }
+    cv.onpointerdown = (e) => {
+      drawing = true; cv.setPointerCapture(e.pointerId);
+      cx.lineWidth = 2.5; cx.lineCap = cx.lineJoin = "round"; cx.strokeStyle = "#0b1f4d";
+      cx.beginPath(); cx.moveTo(...point(e));
+    };
+    cv.onpointermove = (e) => { if (!drawing) return; cx.lineTo(...point(e)); cx.stroke(); hasInk = true; };
+    cv.onpointerup = cv.onpointercancel = () => { drawing = false; };
+    $("padClear").onclick = wipePad;
+    $("padCancel").onclick = closePad;
+    $("padSave").onclick = () => { if (hasInk) { showSig(padRole, cv.toDataURL("image/png")); closePad(); } };
+    $("padStored").onclick = () => { showSig(padRole, SIGN_CONFIG[padRole].imgSrc); closePad(); };
+
+    // Kotak TTD untuk Teknisi dan Leader
+    [["tek1","tek2"],["lead1","lead2"]].forEach((pair) => {
+      const row = document.createElement("div");
+      row.className = "pad-row";
+      pair.forEach((r, i) => {
+        row.insertAdjacentHTML("beforeend", `<div class="pin-sign-zone" id="box_${r}"><span id="label_${r}">TTD ${i + 1}</span><img id="img_${r}" class="ttd-img" alt="TTD ${SIG_LABEL[r]}" style="display:none"></div>`);
+        row.lastElementChild.onclick = () => openPad(r);
+      });
+      const inputs = $(pair[0]).parentElement;
+      inputs.parentElement.insertBefore(row, inputs);
+    });
+    $("label_spv").textContent = "Klik + PIN TTD SPV";
+    ["spv","chief"].forEach((r) => $("img_" + r).removeAttribute("src"));
+  </script>
+  <div id="reviewArea">
+    <div class="review-tools">
+      <button type="button" class="btn-outline" onclick="closeReview()">Kembali</button>
+      <button type="button" class="btn-primary" onclick="printReview()">Cetak yang dicentang</button>
+    </div>
+    <div id="reviewPages"></div>
+  </div>
+  <script>
+    (function () {
+      const bar = document.createElement("div");
+      bar.className = "top-action-bar";
+      bar.id = "dateBar";
+      bar.innerHTML = `<label>Dari <input type="date" id="rvFrom"></label>
+        <label>Sampai <input type="date" id="rvTo"></label>
+        <label><input type="checkbox" id="rvAll"> Semua jenis checklist</label>
+        <button type="button" class="btn-primary" onclick="openReview()">Review Checklist</button>`;
+      document.querySelector(".top-action-bar").after(bar);
+      $("rvFrom").value = $("rvTo").value = $("tanggal").value;
+    })();
+
+    async function openReview() {
+      const from = $("rvFrom").value, to = $("rvTo").value || from;
+      if (!from || to < from) { alert("Periksa tanggal Dari dan Sampai."); return; }
+      const ops = $("rvAll").checked ? "" : currentOps;
+      const gedung = $("gedungFilter").value;
+      await fetchRemoteHistory();
+
+      // Ambil simpanan terbaru untuk tiap tanggal + jenis checklist
+      const latest = new Map();
+      [...getLocalHistory(), ...remoteHistoryCache]
+        .sort((a, b) => String(b.savedAt || "").localeCompare(String(a.savedAt || "")))
+        .forEach((r) => {
+          const h = r.header || {};
+          if (!h.tanggal || h.tanggal < from || h.tanggal > to || h.gedung !== gedung) return;
+          if (ops && h.checklistAktif !== ops) return;
+          const key = h.tanggal + "|" + h.checklistAktif;
+          if (!latest.has(key)) latest.set(key, r);
+        });
+      if (!latest.size) { alert("Belum ada checklist tersimpan pada tanggal tersebut."); return; }
+
+      const current = JSON.parse(JSON.stringify(collectPayload("Draft")));
+      const pages = $("reviewPages");
+      pages.innerHTML = "";
+      [...latest.keys()].sort().forEach((key) => {
+        applyRecord(latest.get(key));
+        const src = document.querySelector(".app-shell .sheet");
+        const copy = src.cloneNode(true);
+        const to_ = copy.querySelectorAll("input, textarea, select");
+        src.querySelectorAll("input, textarea, select").forEach((el, i) => {
+          const c = to_[i];
+          c.value = el.value;
+          if (el.tagName === "TEXTAREA") c.textContent = el.value;
+          c.disabled = true;
+        });
+        copy.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
+        copy.querySelectorAll("[onclick]").forEach((el) => el.removeAttribute("onclick"));
+        const page = document.createElement("div");
+        page.className = "review-page";
+        const [tgl, jenis] = key.split("|");
+        page.innerHTML = `<label class="review-pick"><input type="checkbox" checked> ${tgl} - ${jenis}</label>`;
+        page.querySelector("input").onchange = (e) => page.classList.toggle("skip", !e.target.checked);
+        page.appendChild(copy);
+        pages.appendChild(page);
+      });
+      applyRecord(current);
+      document.body.classList.add("reviewing");
+      window.scrollTo(0, 0);
+    }
+    function closeReview() { document.body.classList.remove("reviewing"); }
+    function printReview() {
+      if (!document.querySelector(".review-page:not(.skip)")) { alert("Centang minimal satu lembar."); return; }
+      window.print();
+    }
   </script>
 </body>
 </html>
